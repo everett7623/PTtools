@@ -1,0 +1,10 @@
+id=lidarr
+name=Lidarr
+category=automation
+yml=lidarr.yml
+port=8686
+deps=
+tags=arr
+type=docker
+dir=lidarr
+desc=音乐自动化

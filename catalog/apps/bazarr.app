@@ -1,0 +1,10 @@
+id=bazarr
+name=Bazarr
+category=automation
+yml=bazarr.yml
+port=6767
+deps=sonarr,radarr
+tags=arr
+type=docker
+dir=bazarr
+desc=字幕自动下载

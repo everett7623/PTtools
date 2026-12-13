@@ -1,0 +1,10 @@
+id=music-tag
+name=Music-Tag
+category=media
+yml=music-tag.yml
+port=8000
+deps=
+tags=media
+type=docker
+dir=music-tag
+desc=音乐标签

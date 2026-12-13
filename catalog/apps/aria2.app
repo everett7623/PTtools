@@ -1,0 +1,10 @@
+id=aria2
+name=Aria2
+category=download
+yml=aria2.yml
+port=6800
+deps=
+tags=download
+type=docker
+dir=aria2
+desc=多协议下载器

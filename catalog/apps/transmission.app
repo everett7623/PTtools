@@ -1,0 +1,10 @@
+id=transmission
+name=Transmission 4.0.5
+category=download
+yml=transmission.yml
+port=9091
+deps=
+tags=download
+type=docker
+dir=transmission
+desc=轻量 BT 客户端

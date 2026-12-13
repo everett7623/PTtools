@@ -1,8 +1,16 @@
 # PTtools
 
-PT / 种子箱一键安装与运维工具（Bash CLI），面向 Debian/Ubuntu 与 CentOS/RHEL VPS。
+声明式 PT / 种子箱工作台（Bash CLI）。面向 Debian/Ubuntu 与 CentOS/RHEL。
 
-**当前版本: v2.0.0**
+**版本: v3.0.0**
+
+```
+  ____ _____ _              _
+ |  _ \_   _| |_ ___   ___ | |___
+ | |_) || | | __/ _ \ / _ \| / __|
+ |  __/ | | | || (_) | (_) | \__ \
+ |_|    |_|  \__\___/ \___/|_|___/
+```
 
 ## 一键运行
 
@@ -10,89 +18,99 @@ PT / 种子箱一键安装与运维工具（Bash CLI），面向 Debian/Ubuntu �
 bash <(wget -qO- https://raw.githubusercontent.com/everett7623/PTtools/main/pttools.sh)
 ```
 
-或克隆后本地运行：
+本地：
 
 ```bash
 git clone https://github.com/everett7623/PTtools.git
-cd PTtools
-sudo bash pttools.sh
+cd PTtools && sudo bash pttools.sh
 ```
 
-## qBittorrent 三档说明（请看清来源）
+## v3 亮点
 
-| 档位 | 菜单入口 | 实际性质 |
-|------|----------|----------|
-| **官方发行（Docker）** | QB → 官方 Docker | `linuxserver/qbittorrent` 镜像，跟踪上游官方发布 |
-| **经典 PT 编译** | QB → 经典编译 4.3.8 / 4.3.9 | **官方源码标签** + libtorrent 1.2.x 本地编译；脚本在仓库内可审计 |
-| **社区增强（第三方）** | QB → jerry048 | [Dedicated-Seedbox](https://github.com/jerry048/Dedicated-Seedbox)，可选 BBRx / autobrr 等；执行前需显式确认 |
+| 能力 | 说明 |
+|------|------|
+| **Catalog** | `catalog/apps/*.app` 声明式应用元数据；分类 / 搜索 / 标签 / 套餐 |
+| **Doctor** | 权限、Docker、网络、磁盘、目录健康分 |
+| **Dashboard** | 容器、登记表、原生 QB、资源一屏总览 |
+| **Wizard** | 首次开局：轻量刷流 / 完整影音 / Arr / 仅环境 / 经典编译 |
+| **Ports** | 安装前端口冲突扫描 |
+| **Self-update** | git pull 或提示重新一键拉取 |
+| **QB 三档** | 官方 Docker · 经典可审计编译 · jerry048（显式确认） |
 
-> 原生 4.3.8/4.3.9 **不是** `apt` 官方二进制包，而是社区常用的经典编译路线。
+## QB 来源说明
 
-## 主要功能
+| 档位 | 性质 |
+|------|------|
+| 官方发行（Docker） | `linuxserver/qbittorrent` |
+| 经典 PT 编译 | 官方源码标签 + libtorrent 1.2.x，仓库内脚本可审计 |
+| 社区增强 | [jerry048/Dedicated-Seedbox](https://github.com/jerry048/Dedicated-Seedbox) 第三方 |
 
-- Docker 环境安装（官方 / 阿里云镜像）
-- 分类 Docker 应用目录（下载器、*arr、媒体库、PT 工具等）
-- 推荐栈 / 全套一键安装
-- VPS 系统优化（sysctl / BBR / swap / limits，先备份）
-- 应用更新、配置备份与恢复
-- 安装登记（`/etc/pttools/installed.list`）
-- 非交互模式（适合自动化）
-
-## 非交互示例
+## 非交互 CLI
 
 ```bash
+sudo bash pttools.sh --doctor
+sudo bash pttools.sh --dashboard
+sudo bash pttools.sh --wizard
 sudo bash pttools.sh --yes --install docker:emby
-sudo bash pttools.sh --install qb:docker-latest
+sudo bash pttools.sh --install stack:seedbox-lite
 sudo bash pttools.sh --install qb:classic-438
 sudo bash pttools.sh --optimize
 sudo bash pttools.sh --update-all
 sudo bash pttools.sh --backup
-sudo bash pttools.sh --list
+sudo bash pttools.sh --self-update
 ```
 
-环境变量：`PTTOOLS_USER` / `PTTOOLS_PASS` / `PTTOOLS_WEB_PORT` / `PTTOOLS_BT_PORT` / `DOCKER_DIR` / `DOWNLOADS_DIR`
+## 目录结构
 
-## 目录约定
+```
+pttools.sh                 # v3 入口
+lib/                       # common / catalog / ports / ui / registry
+modules/                   # doctor dashboard wizard selfupdate catalog_browser
+catalog/apps/*.app         # 声明式应用
+catalog/stacks/*.stack     # 套餐
+catalog/index.tsv          # 远程加载索引
+configs/docker-compose/    # Compose 模板（扁平）
+scripts/install|maintain|optimize|uninstall/
+```
+
+### 新增一个 Docker 应用
+
+1. 放 Compose：`configs/docker-compose/myapp.yml`
+2. 写元数据：`catalog/apps/myapp.app`
+3. （可选）加入某个 `catalog/stacks/*.stack`
+4. 重新导出索引，或本地运行时会直接读 `.app`
+
+`.app` 示例：
+
+```
+id=myapp
+name=My App
+category=automation
+yml=myapp.yml
+port=8080
+deps=prowlarr
+tags=popular
+type=docker
+dir=myapp
+desc=一句话说明
+```
+
+## 路径约定
 
 | 路径 | 用途 |
 |------|------|
-| `/opt/docker` | Docker 应用数据 |
-| `/opt/downloads` | 统一下载目录 |
+| `/opt/docker` | 应用数据 |
+| `/opt/downloads` | 下载 |
 | `/opt/logs/pttools` | 日志 |
-| `/etc/pttools/config.env` | 运行时配置 |
-| `/etc/pttools/installed.list` | 安装登记 |
-| `/etc/pttools/backups/` | 配置备份 |
+| `/etc/pttools/` | config.env · installed.list · backups · wizard.state |
 
-## 仓库结构
+## 安全
 
-```
-pttools.sh                 # 入口（瘦客户端）
-lib/                       # 公共库、登记表
-scripts/install/           # Docker / QB / 应用
-scripts/optimize/          # VPS 优化
-scripts/maintain/          # 更新、备份、卸载 UI
-scripts/uninstall/         # 卸载模块
-configs/ptdocker.sh        # Docker 分类菜单
-configs/docker-compose/    # 扁平 Compose 模板
-```
-
-## 安全提示
-
-- 安装时默认生成**随机强密码**（可自定义）；请当场保存，日志会脱敏。
-- 不再对数据目录使用 `chmod 777`，改为按 `PUID/PGID` 赋权。
-- 第三方脚本（jerry048）需输入 `yes` 明确确认后才会执行。
-- 互联网暴露的 WebUI 请配合防火墙 / 反向代理 / 强密码。
-
-## 免责声明
-
-- 本工具仅供学习与合法自用。请遵守各 PT 站点与当地法律法规。
-- 远程第三方脚本的行为与安全由对应作者负责；PTtools 仅提供可选入口并标注来源。
-- MIT License，使用风险自负。
-
-## English (short)
-
-PTtools is a Chinese-first seedbox installer for Debian/Ubuntu/CentOS. It installs qBittorrent (Docker official images, classic source builds, or optional jerry048 third-party script), Docker media/*arr apps, VPS tuning, backup/update, and a non-interactive CLI. Run as root. See tables above for QB source meanings.
+- 随机强密码；日志脱敏
+- 数据目录按 PUID/PGID 赋权（不再 777）
+- 第三方脚本需输入 `yes`
+- 危险卸载二次确认
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT — 见 [LICENSE](LICENSE)。请遵守站点规则与当地法律。

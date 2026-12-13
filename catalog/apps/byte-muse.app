@@ -1,0 +1,10 @@
+id=byte-muse
+name=Byte-Muse
+category=pt
+yml=byte-muse.yml
+port=8002
+deps=
+tags=pt
+type=docker
+dir=byte-muse
+desc=PT 工具

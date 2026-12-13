@@ -1,0 +1,10 @@
+id=watchtower
+name=Watchtower
+category=system
+yml=watchtower.yml
+port=N/A
+deps=
+tags=system
+type=docker
+dir=watchtower
+desc=自动更新容器

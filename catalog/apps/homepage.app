@@ -1,0 +1,10 @@
+id=homepage
+name=Homepage
+category=network
+yml=homepage.yml
+port=3001
+deps=
+tags=popular,dashboard
+type=docker
+dir=homepage
+desc=导航主页

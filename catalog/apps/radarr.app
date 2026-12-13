@@ -1,0 +1,10 @@
+id=radarr
+name=Radarr
+category=automation
+yml=radarr.yml
+port=7878
+deps=prowlarr
+tags=arr
+type=docker
+dir=radarr
+desc=电影自动化

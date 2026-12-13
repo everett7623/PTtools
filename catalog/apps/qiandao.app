@@ -1,0 +1,10 @@
+id=qiandao
+name=Qiandao
+category=system
+yml=qiandao.yml
+port=8923
+deps=
+tags=tools
+type=docker
+dir=qiandao
+desc=自动签到

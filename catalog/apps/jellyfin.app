@@ -1,0 +1,10 @@
+id=jellyfin
+name=Jellyfin
+category=media
+yml=jellyfin.yml
+port=8096
+deps=
+tags=media
+type=docker
+dir=jellyfin
+desc=开源媒体服务器

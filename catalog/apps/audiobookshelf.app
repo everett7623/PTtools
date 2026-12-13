@@ -1,0 +1,10 @@
+id=audiobookshelf
+name=Audiobookshelf
+category=media
+yml=audiobookshelf.yml
+port=6875
+deps=
+tags=media
+type=docker
+dir=audiobookshelf
+desc=有声书

@@ -1,0 +1,10 @@
+id=flexget
+name=Flexget
+category=automation
+yml=flexget.yml
+port=5050
+deps=
+tags=automation
+type=docker
+dir=flexget
+desc=规则自动化

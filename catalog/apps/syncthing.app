@@ -1,0 +1,10 @@
+id=syncthing
+name=Syncthing
+category=network
+yml=syncthing.yml
+port=8384
+deps=
+tags=sync
+type=docker
+dir=syncthing
+desc=P2P 同步

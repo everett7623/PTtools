@@ -1,0 +1,10 @@
+id=vertex
+name=Vertex
+category=automation
+yml=vertex.yml
+port=3333
+deps=
+tags=popular,pt
+type=docker
+dir=vertex
+desc=刷流工具箱

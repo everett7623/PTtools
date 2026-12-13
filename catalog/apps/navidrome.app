@@ -1,0 +1,10 @@
+id=navidrome
+name=Navidrome
+category=media
+yml=navidrome.yml
+port=4533
+deps=
+tags=media,music
+type=docker
+dir=navidrome
+desc=音乐流媒体

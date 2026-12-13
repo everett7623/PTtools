@@ -1,0 +1,10 @@
+id=sun-panel
+name=Sun-Panel
+category=network
+yml=sun-panel.yml
+port=3002
+deps=
+tags=dashboard
+type=docker
+dir=sun-panel
+desc=美化导航

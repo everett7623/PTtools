@@ -1,0 +1,10 @@
+id=cookiecloud
+name=CookieCloud
+category=network
+yml=cookiecloud.yml
+port=8088
+deps=
+tags=tools
+type=docker
+dir=cookiecloud
+desc=Cookie 同步

@@ -1,0 +1,4 @@
+id=media
+name=媒体服务栈
+apps=emby,jellyfin,navidrome
+desc=影音三件套

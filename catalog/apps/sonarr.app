@@ -1,0 +1,10 @@
+id=sonarr
+name=Sonarr
+category=automation
+yml=sonarr.yml
+port=8989
+deps=prowlarr
+tags=arr
+type=docker
+dir=sonarr
+desc=剧集自动化

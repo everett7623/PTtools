@@ -1,0 +1,4 @@
+id=seedbox-lite
+name=轻量刷流
+apps=qbittorrent,vertex,iyuuplus,watchtower
+desc=刷流最小集

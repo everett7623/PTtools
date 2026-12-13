@@ -1,0 +1,10 @@
+id=frpc
+name=Frpc
+category=network
+yml=frpc.yml
+port=N/A
+deps=
+tags=network
+type=docker
+dir=frpc
+desc=内网穿透客户端

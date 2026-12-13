@@ -1,0 +1,10 @@
+id=metatube
+name=Metatube
+category=pt
+yml=metatube.yml
+port=8001
+deps=
+tags=pt,scrape
+type=docker
+dir=metatube
+desc=元数据刮削

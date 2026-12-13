@@ -1,0 +1,10 @@
+id=moviepilot
+name=MoviePilot
+category=automation
+yml=moviepilot.yml
+port=3000
+deps=qbittorrent
+tags=popular,automation
+type=docker
+dir=moviepilot
+desc=影视自动化

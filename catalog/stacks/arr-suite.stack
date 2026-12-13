@@ -1,0 +1,4 @@
+id=arr-suite
+name=*arr 全家桶
+apps=prowlarr,sonarr,radarr,lidarr,bazarr,jackett
+desc=Arr 生态

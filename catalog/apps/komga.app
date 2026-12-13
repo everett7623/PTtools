@@ -1,0 +1,10 @@
+id=komga
+name=Komga
+category=media
+yml=komga.yml
+port=8082
+deps=
+tags=media
+type=docker
+dir=komga
+desc=漫画库

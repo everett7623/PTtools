@@ -1,0 +1,10 @@
+id=prowlarr
+name=Prowlarr
+category=automation
+yml=prowlarr.yml
+port=9696
+deps=
+tags=arr,popular
+type=docker
+dir=prowlarr
+desc=索引器管理
