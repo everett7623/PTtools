@@ -19,7 +19,7 @@ homepage|Homepage|network|homepage.yml|3001||popular,dashboard|docker|homepage|�
 ikaros|Ikaros|pt|ikaros.yml|9999||pt,scrape|docker|ikaros|刮削小姐姐
 iyuuplus|IYUUPlus|automation|iyuuplus.yml|8780||popular,pt|docker|iyuuplus|辅种助手
 jackett|Jackett|automation|jackett.yml|9117||arr|docker|jackett|种子索引代理
-jellyfin|Jellyfin|media|jellyfin.yml|8096||media|docker|jellyfin|开源媒体服务器
+jellyfin|Jellyfin|media|jellyfin.yml|8097||media|docker|jellyfin|开源媒体服务器
 komga|Komga|media|komga.yml|8082||media|docker|komga|漫画库
 lidarr|Lidarr|automation|lidarr.yml|8686||arr|docker|lidarr|音乐自动化
 lucky|Lucky|network|lucky.yml|16601||network|docker|lucky|网络工具箱
@@ -43,6 +43,6 @@ sonarr|Sonarr|automation|sonarr.yml|8989|prowlarr|arr|docker|sonarr|剧集自动
 sun-panel|Sun-Panel|network|sun-panel.yml|3002||dashboard|docker|sun-panel|美化导航
 syncthing|Syncthing|network|syncthing.yml|8384||sync|docker|syncthing|P2P 同步
 transmission|Transmission 4.0.5|download|transmission.yml|9091||download|docker|transmission|轻量 BT 客户端
-vaultwarden|Vaultwarden|system|vaultwarden.yml|8080||security|docker|vaultwarden|密码库
+vaultwarden|Vaultwarden|system|vaultwarden.yml|8222||security|docker|vaultwarden|密码库
 vertex|Vertex|automation|vertex.yml|3333||popular,pt|docker|vertex|刷流工具箱
 watchtower|Watchtower|system|watchtower.yml|N/A||system|docker|watchtower|自动更新容器

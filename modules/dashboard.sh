@@ -3,6 +3,13 @@
 
 dashboard_show() {
     ui_box_title "控制面板 · Dashboard"
+
+    if declare -f telemetry_print_alerts &>/dev/null; then
+        echo -e "${CYAN}  告警${NC}"
+        telemetry_print_alerts || true
+        echo
+    fi
+
     ui_kv "版本" "$PTTOOLS_VERSION"
     ui_kv "Docker 目录" "$DOCKER_DIR"
     ui_kv "下载目录" "$DOWNLOADS_DIR"

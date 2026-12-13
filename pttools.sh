@@ -8,7 +8,7 @@
 
 set -o pipefail
 
-PTTOOLS_VERSION="v3.0.0"
+PTTOOLS_VERSION="v3.0.1"
 GITHUB_RAW="${GITHUB_RAW:-https://raw.githubusercontent.com/everett7623/PTtools/main}"
 
 _pttools_bootstrap_root() {
@@ -68,6 +68,7 @@ pt_source "modules/dashboard.sh" || exit 1
 pt_source "modules/wizard.sh" || exit 1
 pt_source "modules/selfupdate.sh" || exit 1
 pt_source "modules/catalog_browser.sh" || exit 1
+pt_source "modules/telemetry.sh" || exit 1
 
 # Override banner
 show_banner() { ui_banner_v3; }
@@ -198,6 +199,8 @@ PTtools ${PTTOOLS_VERSION}
   sudo bash pttools.sh --backup
   sudo bash pttools.sh --list
   sudo bash pttools.sh --self-update
+  sudo bash pttools.sh --validate-catalog
+  sudo bash scripts/maintain/catalog_export.sh
 EOF
 }
 
@@ -229,7 +232,7 @@ run_cli_install() {
 
 parse_args_and_run() {
     local do_install="" do_optimize=0 do_update=0 do_backup=0 do_list=0
-    local do_doctor=0 do_dash=0 do_wizard=0 do_self=0
+    local do_doctor=0 do_dash=0 do_wizard=0 do_self=0 do_validate=0
     while [[ $# -gt 0 ]]; do
         case "$1" in
             -h|--help) usage; exit 0 ;;
@@ -244,16 +247,21 @@ parse_args_and_run() {
             --dashboard) do_dash=1 ;;
             --wizard) do_wizard=1 ;;
             --self-update) do_self=1 ;;
+            --validate-catalog) do_validate=1 ;;
             *) echo "未知参数: $1"; usage; exit 1 ;;
         esac
         shift
     done
 
-    if [[ -n "$do_install" || $do_optimize -eq 1 || $do_update -eq 1 || $do_backup -eq 1 || $do_list -eq 1 || $do_doctor -eq 1 || $do_dash -eq 1 || $do_wizard -eq 1 || $do_self -eq 1 ]]; then
+    if [[ -n "$do_install" || $do_optimize -eq 1 || $do_update -eq 1 || $do_backup -eq 1 || $do_list -eq 1 || $do_doctor -eq 1 || $do_dash -eq 1 || $do_wizard -eq 1 || $do_self -eq 1 || $do_validate -eq 1 ]]; then
         check_root
         check_system
         ensure_config_env
         create_directories
+        if [[ $do_validate -eq 1 ]]; then
+            catalog_validate
+            exit $?
+        fi
         [[ $do_doctor -eq 1 ]] && doctor_run
         [[ $do_dash -eq 1 ]] && dashboard_show
         [[ $do_wizard -eq 1 ]] && wizard_run

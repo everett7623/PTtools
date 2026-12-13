@@ -78,12 +78,25 @@ catalog_load_stack_file() {
     STACK_DESC[$id]="$desc"
 }
 
+_catalog_clear_maps() {
+    local k
+    if ((${#CAT_NAME[@]})); then
+        for k in "${!CAT_NAME[@]}"; do
+            unset "CAT_NAME[$k]" "CAT_CATEGORY[$k]" "CAT_YML[$k]" "CAT_PORT[$k]"
+            unset "CAT_DEPS[$k]" "CAT_TAGS[$k]" "CAT_DESC[$k]" "CAT_TYPE[$k]" "CAT_DIR[$k]"
+        done
+    fi
+    if ((${#STACK_NAME[@]})); then
+        for k in "${!STACK_NAME[@]}"; do
+            unset "STACK_NAME[$k]" "STACK_APPS[$k]" "STACK_DESC[$k]"
+        done
+    fi
+}
+
 catalog_load() {
-    CAT_IDS=(); STACK_IDS=()
-    unset CAT_NAME CAT_CATEGORY CAT_YML CAT_PORT CAT_DEPS CAT_TAGS CAT_DESC CAT_TYPE CAT_DIR
-    unset STACK_NAME STACK_APPS STACK_DESC
-    declare -gA CAT_NAME CAT_CATEGORY CAT_YML CAT_PORT CAT_DEPS CAT_TAGS CAT_DESC CAT_TYPE CAT_DIR
-    declare -gA STACK_NAME STACK_APPS STACK_DESC
+    CAT_IDS=()
+    STACK_IDS=()
+    _catalog_clear_maps
 
     local root
     root="$(catalog_root)"
@@ -151,7 +164,71 @@ catalog_load_remote() {
         done < "${tmpdir}/stacks.tsv"
     fi
     rm -rf "$tmpdir"
+    if [[ ${#CAT_IDS[@]} -eq 0 ]]; then
+        log_error "远程 catalog/index.tsv 无有效条目"
+        return 1
+    fi
+    log_message "Remote catalog: ${#CAT_IDS[@]} apps, ${#STACK_IDS[@]} stacks"
     return 0
+}
+
+# Validate catalog integrity (local repo); optional port/yml checks
+catalog_validate() {
+    local errors=0 warns=0
+    catalog_load || { echo "FAIL: catalog_load"; return 1; }
+
+    echo "== PTtools Catalog Validate =="
+    echo "Apps: ${#CAT_IDS[@]}  Stacks: ${#STACK_IDS[@]}"
+    echo
+
+  # Duplicate host ports (docker only, numeric)
+    declare -A _port_map=()
+    local id p
+    for id in "${CAT_IDS[@]}"; do
+        [[ "${CAT_TYPE[$id]}" == "docker" ]] || continue
+        p="${CAT_PORT[$id]}"
+        [[ "$p" =~ ^[0-9]+$ ]] || continue
+        if [[ -n "${_port_map[$p]:-}" ]]; then
+            echo "WARN duplicate port :$p  →  ${_port_map[$p]}  AND  $id (${CAT_NAME[$id]})"
+            warns=$((warns + 1))
+        else
+            _port_map[$p]="$id"
+        fi
+    done
+
+    local root
+    root="$(catalog_root)"
+    local yml
+    for id in "${CAT_IDS[@]}"; do
+        [[ "${CAT_TYPE[$id]}" == "docker" ]] || continue
+        yml="${CAT_YML[$id]}"
+        [[ -z "$yml" ]] && { echo "ERR $id: missing yml"; errors=$((errors+1)); continue; }
+        if [[ -n "$root" ]]; then
+            local compose_path="${root}/../configs/docker-compose/${yml}"
+            [[ -f "$compose_path" ]] || compose_path="${PTTOOLS_ROOT:-}/configs/docker-compose/${yml}"
+            if [[ ! -f "$compose_path" ]]; then
+                echo "ERR $id: compose missing configs/docker-compose/${yml}"
+                errors=$((errors+1))
+            fi
+        fi
+    done
+
+    local sid a
+    for sid in "${STACK_IDS[@]}"; do
+        IFS=',' read -ra _apps <<< "${STACK_APPS[$sid]}"
+        for a in "${_apps[@]}"; do
+            a="$(echo "$a" | xargs)"
+            [[ -z "$a" ]] && continue
+            if [[ -z "${CAT_NAME[$a]:-}" ]]; then
+                echo "ERR stack ${sid}: unknown app id '$a'"
+                errors=$((errors+1))
+            fi
+        done
+    done
+
+    echo
+    echo "Errors: $errors  Warnings: $warns"
+    [[ $errors -eq 0 ]]
 }
 
 catalog_list_by_category() {

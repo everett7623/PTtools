@@ -2,7 +2,7 @@
 
 声明式 PT / 种子箱工作台（Bash CLI）。面向 Debian/Ubuntu 与 CentOS/RHEL。
 
-**版本: v3.0.0**
+**版本: v3.0.1**
 
 ```
   ____ _____ _              _
@@ -58,7 +58,11 @@ sudo bash pttools.sh --optimize
 sudo bash pttools.sh --update-all
 sudo bash pttools.sh --backup
 sudo bash pttools.sh --self-update
+sudo bash pttools.sh --validate-catalog
+sudo bash scripts/maintain/catalog_export.sh   # 维护者：重导 index.tsv
 ```
+
+向导会将所选方案写入 `/etc/pttools/profile.env`。Dashboard 会显示磁盘/内存/Docker 简要告警。
 
 ## 目录结构
 

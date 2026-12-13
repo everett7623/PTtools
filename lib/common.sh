@@ -2,7 +2,7 @@
 # PTtools common library — colors, logging, checks, helpers
 # shellcheck disable=SC2034
 
-: "${PTTOOLS_VERSION:=v3.0.0}"
+: "${PTTOOLS_VERSION:=v3.0.1}"
 : "${DOCKER_DIR:=/opt/docker}"
 : "${DOWNLOADS_DIR:=/opt/downloads}"
 : "${LOG_DIR:=/opt/logs/pttools}"

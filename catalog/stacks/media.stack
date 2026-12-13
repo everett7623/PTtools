@@ -1,4 +1,4 @@
 id=media
 name=媒体服务栈
 apps=emby,jellyfin,navidrome
-desc=影音三件套
+desc=Emby + Jellyfin(8097) + Navidrome；Emby/Jellyfin 勿同机同端口并行

@@ -6,6 +6,24 @@ wizard_mark_done() {
     echo "wizard_completed=$(date -Iseconds)" >> "${PTTOOLS_ETC}/wizard.state"
 }
 
+wizard_save_profile() {
+    local profile_id="$1"
+    local profile_name="$2"
+    mkdir -p "$PTTOOLS_ETC"
+    cat > "${PTTOOLS_ETC}/profile.env" << EOF
+# PTtools wizard profile — $(date -Iseconds)
+PT_PROFILE_ID=${profile_id}
+PT_PROFILE_NAME=${profile_name}
+DOCKER_DIR=${DOCKER_DIR}
+DOWNLOADS_DIR=${DOWNLOADS_DIR}
+PUID=${PUID}
+PGID=${PGID}
+TZ=${TZ}
+EOF
+    chmod 600 "${PTTOOLS_ETC}/profile.env"
+    log_info "已写入 ${PTTOOLS_ETC}/profile.env"
+}
+
 wizard_needed() {
     [[ ! -f "${PTTOOLS_ETC}/wizard.state" ]]
 }
@@ -30,25 +48,31 @@ wizard_run() {
 
     case "$c" in
         1)
+            wizard_save_profile "seedbox-lite" "轻量刷流"
             ensure_docker_installed || return 1
             catalog_load && catalog_install_stack seedbox-lite
             ;;
         2)
+            wizard_save_profile "full-pt" "完整影音"
             ensure_docker_installed || return 1
             catalog_load && catalog_install_stack full-pt
             ;;
         3)
+            wizard_save_profile "arr-suite" "Arr 自动化"
             ensure_docker_installed || return 1
             catalog_load && catalog_install_stack arr-suite
             ;;
         4)
+            wizard_save_profile "env-only" "仅环境准备"
             ensure_docker_installed || true
             doctor_run
             ;;
         5)
+            wizard_save_profile "classic-qb438" "经典 QB 4.3.8"
             install_qb438_classic
             ;;
         0|"")
+            wizard_save_profile "skipped" "跳过"
             log_info "已跳过向导"
             ;;
         *)

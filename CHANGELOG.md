@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.0.1 — 2026-03-14
+
+- 修正目录端口：Vaultwarden 8222（对齐 compose）、Jellyfin 8097（与 Emby 8096 区分）
+- `catalog_validate` / `--validate-catalog`；`scripts/maintain/catalog_export.sh`
+- 修复 `catalog_load` 重复加载时的 associative array 清理（兼容 Bash 4+）
+- Dashboard 集成 `telemetry` 告警；向导导出 `profile.env`
+- 远程 catalog 空索引失败提示
+
 ## v3.0.0 — 2026-03-14
 
 ### 深度重构
