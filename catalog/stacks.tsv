@@ -3,6 +3,6 @@ arr-suite|*arr 全家桶|prowlarr,sonarr,radarr,lidarr,bazarr,jackett|Arr 生态
 automation|自动化栈|moviepilot,iyuuplus,sonarr,radarr,prowlarr|影视自动化
 download|下载管理栈|qbittorrent,transmission,aria2,vertex|下载器 + Vertex
 full-pt|完整 PT 栈|qbittorrent,transmission,emby,moviepilot,iyuuplus,sonarr,radarr,vertex,autobrr,homepage,watchtower,netdata|下载+媒体+自动化+监控
-media|媒体服务栈|emby,jellyfin,navidrome|影音三件套
+media|媒体服务栈|emby,jellyfin,navidrome|Emby + Jellyfin(8097) + Navidrome；Emby/Jellyfin 勿同机同端口并行
 popular|热门推荐|qbittorrent-latest,moviepilot,iyuuplus,emby,homepage,watchtower,filebrowser,metatube|精选热门
 seedbox-lite|轻量刷流|qbittorrent,vertex,iyuuplus,watchtower|刷流最小集

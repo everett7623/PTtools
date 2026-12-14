@@ -1,0 +1,10 @@
+id=dockercopilot
+name=Docker Copilot
+category=system
+yml=dockercopilot.yml
+port=8898
+deps=
+tags=system
+type=docker
+dir=dockercopilot
+desc=Docker 管理面板

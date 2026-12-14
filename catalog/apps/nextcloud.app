@@ -1,0 +1,10 @@
+id=nextcloud
+name=Nextcloud
+category=network
+yml=nextcloud.yml
+port=8888
+deps=
+tags=cloud,files
+type=docker
+dir=nextcloud
+desc=私有云盘

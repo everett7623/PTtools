@@ -1,0 +1,10 @@
+id=v2raya
+name=v2rayA
+category=network
+yml=v2raya.yml
+port=2017
+deps=
+tags=proxy
+type=docker
+dir=v2raya
+desc=代理面板

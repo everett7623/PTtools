@@ -2,7 +2,7 @@
 # 脚本描述: qBittorrent 4.6.7 BT下载客户端的Docker Compose配置
 # 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/qbittorrent-4.6.7.yml
 # 使用方法: docker-compose -f qbittorrent-4.6.7.yml up -d
-# 作者: Jensfrank
+# 作者: everettlabs
 # 更新时间: 2024-12-29
 
 version: '3.8'
@@ -13,8 +13,8 @@ services:
     container_name: qbittorrent-4.6.7
     restart: unless-stopped
     environment:
-      - PUID=1000
-      - PGID=1000
+      - PUID=__PUID__
+      - PGID=__PGID__
       - TZ=Asia/Shanghai
       - WEBUI_PORT=8080
     volumes:

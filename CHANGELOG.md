@@ -1,14 +1,20 @@
 # Changelog
 
-## v3.0.1 — 2026-03-14
+## v3.0.1 — 2026-12-15
 
-- 修正目录端口：Vaultwarden 8222（对齐 compose）、Jellyfin 8097（与 Emby 8096 区分）
+- 作者署名统一为 everettlabs
+- 危险确认不再被 `--yes` 跳过；非交互需 `PTTOOLS_CONFIRM_DANGER=yes`
+- Catalog 补齐 21 个原孤儿 Compose；Komga 端口对齐 25600；Docker Copilot / LibreSpeed 错开端口
+- `catalog_validate` 增加孤儿 compose 告警
+- 删除遗留 `qb438_vt.sh` / `qb439_vt.sh` / `applications/vertex.sh`
+- Compose 统一 `__PUID__` / `__PGID__`；安装时注入 `__PT_PASS__` / `__PT_RPC_SECRET__` / DB 占位随机凭据
+- 修正目录端口：Vaultwarden 8222、Jellyfin 8097
 - `catalog_validate` / `--validate-catalog`；`scripts/maintain/catalog_export.sh`
 - 修复 `catalog_load` 重复加载时的 associative array 清理（兼容 Bash 4+）
 - Dashboard 集成 `telemetry` 告警；向导导出 `profile.env`
 - 远程 catalog 空索引失败提示
 
-## v3.0.0 — 2026-03-14
+## v3.0.0 — 2026-12-14
 
 ### 深度重构
 - **声明式 Catalog**：`catalog/apps/*.app` + `catalog/stacks/*.stack`，远程用 `index.tsv`
@@ -23,7 +29,7 @@
 ### 保留自 v2
 - QB 三档、模块化 install/maintain、备份更新、安全默认值、扁平 Compose URL
 
-## v2.0.0 — 2026-03-13
+## v2.0.0 — 2026-12-14
 
 - 模块化入口、修复 Compose 子目录 bug、CentOS 更新、安全默认值、QB 三档、文档
 

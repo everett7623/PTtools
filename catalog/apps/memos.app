@@ -1,0 +1,10 @@
+id=memos
+name=Memos
+category=system
+yml=memos.yml
+port=5230
+deps=
+tags=notes
+type=docker
+dir=memos
+desc=轻量笔记

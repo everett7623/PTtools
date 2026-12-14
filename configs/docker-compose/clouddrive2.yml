@@ -2,7 +2,7 @@
 # 脚本描述: CloudDrive2云盘挂载工具的Docker Compose配置
 # 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/clouddrive2.yml
 # 使用方法: docker-compose -f clouddrive2.yml up -d
-# 作者: Jensfrank
+# 作者: everettlabs
 # 更新时间: 2025-06-29
 
 version: '3.8'
@@ -14,8 +14,8 @@ services:
     restart: unless-stopped
     environment:
       - TZ=Asia/Shanghai
-      - PUID=1000
-      - PGID=1000
+      - PUID=__PUID__
+      - PGID=__PGID__
     volumes:
       - /opt/docker/clouddrive2/config:/config
       - /opt/docker/clouddrive2/data:/data

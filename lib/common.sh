@@ -92,8 +92,13 @@ confirm_yes() {
 
 confirm_danger() {
     local prompt="${1:-这是危险操作，输入 yes 确认}"
-    if [[ "$PTTOOLS_ASSUME_YES" == "1" ]]; then
-        return 0
+    # --yes / ASSUME_YES 不能跳过危险确认；非交互需显式 PTTOOLS_CONFIRM_DANGER=yes
+    if [[ "$PTTOOLS_NONINTERACTIVE" == "1" || ! -t 0 ]]; then
+        if [[ "${PTTOOLS_CONFIRM_DANGER:-}" == "yes" ]]; then
+            return 0
+        fi
+        log_error "危险操作被阻止：请设置 PTTOOLS_CONFIRM_DANGER=yes（--yes 无效）"
+        return 1
     fi
     local ans
     read -r -p "$(echo -e "${RED}${prompt}: ${NC}")" ans
@@ -254,7 +259,7 @@ show_banner() {
     echo -e "${CYAN}"
     echo "=================================================="
     echo "           PTtools - PT工具一键安装脚本"
-    echo "               作者: Jensfrank"
+    echo "               作者: everettlabs"
     echo "                 版本: ${PTTOOLS_VERSION}"
     echo "=================================================="
     echo -e "${NC}"

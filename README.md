@@ -2,7 +2,7 @@
 
 声明式 PT / 种子箱工作台（Bash CLI）。面向 Debian/Ubuntu 与 CentOS/RHEL。
 
-**版本: v3.0.1**
+**版本: v3.0.1** · 作者: everettlabs
 
 ```
   ____ _____ _              _
@@ -54,12 +54,19 @@ sudo bash pttools.sh --wizard
 sudo bash pttools.sh --yes --install docker:emby
 sudo bash pttools.sh --install stack:seedbox-lite
 sudo bash pttools.sh --install qb:classic-438
+sudo bash pttools.sh --install qb:classic-439
+sudo bash pttools.sh --install qb:docker-latest
+sudo bash pttools.sh --install qb:docker-467
 sudo bash pttools.sh --optimize
 sudo bash pttools.sh --update-all
 sudo bash pttools.sh --backup
+sudo bash pttools.sh --list
 sudo bash pttools.sh --self-update
 sudo bash pttools.sh --validate-catalog
 sudo bash scripts/maintain/catalog_export.sh   # 维护者：重导 index.tsv
+
+# 危险操作（第三方 jerry / 危险卸载等）--yes 不能跳过：
+PTTOOLS_CONFIRM_DANGER=yes sudo bash pttools.sh --install qb:jerry
 ```
 
 向导会将所选方案写入 `/etc/pttools/profile.env`。Dashboard 会显示磁盘/内存/Docker 简要告警。
@@ -79,7 +86,7 @@ scripts/install|maintain|optimize|uninstall/
 
 ### 新增一个 Docker 应用
 
-1. 放 Compose：`configs/docker-compose/myapp.yml`
+1. 放 Compose：`configs/docker-compose/myapp.yml`（`PUID=__PUID__`，敏感项用 `__PT_PASS__` 等）
 2. 写元数据：`catalog/apps/myapp.app`
 3. （可选）加入某个 `catalog/stacks/*.stack`
 4. 重新导出索引，或本地运行时会直接读 `.app`
@@ -110,11 +117,10 @@ desc=一句话说明
 
 ## 安全
 
-- 随机强密码；日志脱敏
-- 数据目录按 PUID/PGID 赋权（不再 777）
-- 第三方脚本需输入 `yes`
-- 危险卸载二次确认
+- 安装时注入随机凭据（`__PT_PASS__` / `__PT_RPC_SECRET__` / DB 占位）；日志脱敏
+- Compose 使用 `__PUID__` / `__PGID__`，安装时替换；数据目录 775（不再 777）
+- 第三方脚本与危险卸载需输入 `yes`；**`--yes` 不能跳过**（非交互设 `PTTOOLS_CONFIRM_DANGER=yes`）
 
 ## License
 
-MIT — 见 [LICENSE](LICENSE)。请遵守站点规则与当地法律。
+MIT — 见 [LICENSE](LICENSE)。作者 everettlabs。请遵守站点规则与当地法律。

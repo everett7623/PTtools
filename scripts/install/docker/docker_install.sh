@@ -119,7 +119,7 @@ fetch_compose_file() {
     return 1
 }
 
-# Rewrite hard-coded /opt/docker and /opt/downloads paths
+# Rewrite hard-coded /opt/docker and /opt/downloads paths; inject PUID/PGID + secrets
 patch_compose_paths() {
     local file="$1"
     local app_dir="$2"
@@ -137,6 +137,39 @@ patch_compose_paths() {
     sed -i "s|__PUID__|${PUID}|g" "$file"
     sed -i "s|__PGID__|${PGID}|g" "$file"
     sed -i "s|__TZ__|${TZ}|g" "$file"
+    # Legacy literal PUID/PGID → runtime values
+    sed -i -E "s/PUID=[0-9]+/PUID=${PUID}/g" "$file"
+    sed -i -E "s/PGID=[0-9]+/PGID=${PGID}/g" "$file"
+
+    patch_compose_secrets "$file"
+}
+
+# Inject random secrets for placeholders; print once (not written to log file)
+patch_compose_secrets() {
+    local file="$1"
+    local has_pass=0 has_rpc=0 has_db=0 has_root=0
+    grep -q '__PT_PASS__' "$file" 2>/dev/null && has_pass=1
+    grep -q '__PT_RPC_SECRET__' "$file" 2>/dev/null && has_rpc=1
+    grep -q '__PT_DB_PASS__' "$file" 2>/dev/null && has_db=1
+    grep -q '__PT_DB_ROOT_PASS__' "$file" 2>/dev/null && has_root=1
+    [[ $has_pass -eq 0 && $has_rpc -eq 0 && $has_db -eq 0 && $has_root -eq 0 ]] && return 0
+
+    local pass rpc db root
+    pass="$(generate_password 16)"
+    rpc="$(generate_password 24)"
+    db="$(generate_password 20)"
+    root="$(generate_password 20)"
+    sed -i "s|__PT_PASS__|${pass}|g" "$file"
+    sed -i "s|__PT_RPC_SECRET__|${rpc}|g" "$file"
+    sed -i "s|__PT_DB_PASS__|${db}|g" "$file"
+    sed -i "s|__PT_DB_ROOT_PASS__|${root}|g" "$file"
+
+    echo -e "${YELLOW}已注入随机凭据（仅显示一次，请立即保存）:${NC}"
+    [[ $has_pass -eq 1 ]] && echo -e "  应用密码 / WebUI: ${WHITE}${pass}${NC}"
+    [[ $has_rpc -eq 1 ]] && echo -e "  RPC Secret:       ${WHITE}${rpc}${NC}"
+    [[ $has_db -eq 1 ]] && echo -e "  DB 密码:          ${WHITE}${db}${NC}"
+    [[ $has_root -eq 1 ]] && echo -e "  DB root 密码:     ${WHITE}${root}${NC}"
+    log_safe "compose secrets injected for $(basename "$file")"
 }
 
 extract_container_name() {

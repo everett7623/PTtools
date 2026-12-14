@@ -1,0 +1,10 @@
+id=airsonic
+name=Airsonic
+category=media
+yml=airsonic.yml
+port=4040
+deps=
+tags=media
+type=docker
+dir=airsonic
+desc=音乐服务器

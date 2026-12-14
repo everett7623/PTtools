@@ -2,7 +2,7 @@
 # 脚本描述: Jellyfin开源媒体服务器的Docker Compose配置
 # 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/jellyfin.yml
 # 使用方法: docker-compose -f jellyfin.yml up -d
-# 作者: Jensfrank
+# 作者: everettlabs
 # 更新时间: 2025-06-29
 
 version: '3.8'

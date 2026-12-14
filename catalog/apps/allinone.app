@@ -1,0 +1,10 @@
+id=allinone
+name=AllInOne
+category=media
+yml=allinone.yml
+port=8899
+deps=
+tags=media
+type=docker
+dir=allinone
+desc=直播源聚合

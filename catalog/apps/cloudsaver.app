@@ -1,0 +1,10 @@
+id=cloudsaver
+name=CloudSaver
+category=network
+yml=cloudsaver.yml
+port=8765
+deps=
+tags=cloud
+type=docker
+dir=cloudsaver
+desc=网盘资源转存

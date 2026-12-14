@@ -1,0 +1,10 @@
+id=mango
+name=Mango
+category=media
+yml=mango.yml
+port=9001
+deps=
+tags=media
+type=docker
+dir=mango
+desc=漫画阅读

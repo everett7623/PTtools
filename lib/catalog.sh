@@ -226,6 +226,27 @@ catalog_validate() {
         done
     done
 
+    # Orphan compose files (yml present, no catalog app referencing it)
+    if [[ -n "$root" || -n "${PTTOOLS_ROOT:-}" ]]; then
+        local compose_dir="${PTTOOLS_ROOT:-${root}/..}/configs/docker-compose"
+        [[ -d "$compose_dir" ]] || compose_dir="$(cd "${root}/.." 2>/dev/null && pwd)/configs/docker-compose"
+        if [[ -d "$compose_dir" ]]; then
+            declare -A _yml_ref=()
+            for id in "${CAT_IDS[@]}"; do
+                [[ -n "${CAT_YML[$id]:-}" ]] && _yml_ref["${CAT_YML[$id]}"]=1
+            done
+            local yf bn
+            for yf in "$compose_dir"/*.yml; do
+                [[ -f "$yf" ]] || continue
+                bn="$(basename "$yf")"
+                if [[ -z "${_yml_ref[$bn]:-}" ]]; then
+                    echo "WARN orphan compose: configs/docker-compose/${bn} (no .app)"
+                    warns=$((warns + 1))
+                fi
+            done
+        fi
+    fi
+
     echo
     echo "Errors: $errors  Warnings: $warns"
     [[ $errors -eq 0 ]]

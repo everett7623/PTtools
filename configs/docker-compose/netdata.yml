@@ -2,7 +2,7 @@
 # 脚本描述: Netdata系统监控工具的Docker Compose配置
 # 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/netdata.yml
 # 使用方法: docker-compose -f netdata.yml up -d
-# 作者: Jensfrank
+# 作者: everettlabs
 # 更新时间: 2025-06-29
 
 version: '3.8'
@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
     environment:
       - TZ=Asia/Shanghai
-      - PGID=999
+      - PGID=__PGID__
     volumes:
       - /opt/docker/netdata/config:/etc/netdata
       - /opt/docker/netdata/lib:/var/lib/netdata

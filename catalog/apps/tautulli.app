@@ -1,0 +1,10 @@
+id=tautulli
+name=Tautulli
+category=media
+yml=tautulli.yml
+port=8181
+deps=
+tags=plex
+type=docker
+dir=tautulli
+desc=Plex 统计

@@ -79,7 +79,7 @@ ui_banner_v3() {
 EOF
     echo -e "${NC}"
     echo -e "  ${WHITE}PTtools ${PTTOOLS_VERSION}${NC}  ·  声明式目录 · 诊断 · 向导 · 面板"
-    echo -e "  ${GRAY}作者 Jensfrank  ·  MIT${NC}"
+    echo -e "  ${GRAY}作者 everettlabs  ·  MIT${NC}"
     ui_hline "-"
     ui_status_strip
     ui_hline "-"

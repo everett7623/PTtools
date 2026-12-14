@@ -1,0 +1,10 @@
+id=ombi
+name=Ombi
+category=media
+yml=ombi.yml
+port=3579
+deps=
+tags=media
+type=docker
+dir=ombi
+desc=媒体请求

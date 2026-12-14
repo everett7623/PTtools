@@ -6,10 +6,10 @@ services:
     container_name: flexget
     restart: unless-stopped
     environment:
-      - PUID=1000
-      - PGID=1000
+      - PUID=__PUID__
+      - PGID=__PGID__
       - TZ=Asia/Shanghai
-      - FG_WEBUI_PASSWD=changeme
+      - FG_WEBUI_PASSWD=__PT_PASS__
     volumes:
       - /opt/docker/flexget/config:/config
       - /opt/downloads:/downloads

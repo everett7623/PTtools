@@ -1,0 +1,10 @@
+id=quota
+name=Quota
+category=system
+yml=quota.yml
+port=9181
+deps=
+tags=system
+type=docker
+dir=quota
+desc=配额监控

@@ -1,0 +1,10 @@
+id=rclone
+name=Rclone
+category=network
+yml=rclone.yml
+port=5572
+deps=
+tags=cloud
+type=docker
+dir=rclone
+desc=云存储同步

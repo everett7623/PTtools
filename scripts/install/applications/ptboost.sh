@@ -3,7 +3,7 @@
 # PTBoost - qBittorrent性能优化脚本
 # 专为qBittorrent刷流优化设计
 # Github: https://github.com/everett7623/PTtools
-# 作者: everett7623
+# 作者: everettlabs
 
 # 颜色定义
 RED='\033[0;31m'

@@ -1,0 +1,10 @@
+id=harvest
+name=Harvest
+category=automation
+yml=harvest.yml
+port=8866
+deps=
+tags=pt
+type=docker
+dir=harvest
+desc=PT 辅助工具

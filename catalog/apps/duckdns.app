@@ -1,0 +1,10 @@
+id=duckdns
+name=DuckDNS
+category=network
+yml=duckdns.yml
+port=N/A
+deps=
+tags=dns
+type=docker
+dir=duckdns
+desc=动态 DNS

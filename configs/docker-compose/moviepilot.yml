@@ -3,7 +3,7 @@
 # 脚本描述: MoviePilot自动化影视库管理工具的Docker Compose配置
 # 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/moviepilot.yml
 # 使用方法: docker-compose -f moviepilot.yml up -d
-# 作者: everett7623
+# 作者: everettlabs
 # 更新时间: 2025-06-25
 
 version: '3.8'
@@ -26,8 +26,8 @@ services:
     environment:
       - NGINX_PORT=3000
       - PORT=3001
-      - PUID=0
-      - PGID=0
+      - PUID=__PUID__
+      - PGID=__PGID__
       - UMASK=000
       - TZ=Asia/Shanghai
       - SUPERUSER=admin

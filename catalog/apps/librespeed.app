@@ -1,0 +1,10 @@
+id=librespeed
+name=LibreSpeed
+category=network
+yml=librespeed.yml
+port=8766
+deps=
+tags=network
+type=docker
+dir=librespeed
+desc=测速面板

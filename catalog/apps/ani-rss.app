@@ -1,0 +1,10 @@
+id=ani-rss
+name=Ani-RSS
+category=automation
+yml=ani-rss.yml
+port=7789
+deps=
+tags=anime
+type=docker
+dir=ani-rss
+desc=番剧自动订阅

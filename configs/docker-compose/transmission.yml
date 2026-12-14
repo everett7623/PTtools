@@ -2,7 +2,7 @@
 # 脚本描述: Transmission 4.0.5 BT下载客户端的Docker Compose配置
 # 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/transmission.yml
 # 使用方法: docker-compose -f transmission.yml up -d
-# 作者: Jensfrank
+# 作者: everettlabs
 # 更新时间: 2025-06-29
 
 version: '3.8'
@@ -13,12 +13,12 @@ services:
     container_name: transmission
     restart: unless-stopped
     environment:
-      - PUID=1000
-      - PGID=1000
+      - PUID=__PUID__
+      - PGID=__PGID__
       - TZ=Asia/Shanghai
       - TRANSMISSION_WEB_HOME=/transmission-web-control/
       - USER=admin
-      - PASS=changeme_please
+      - PASS=__PT_PASS__
     volumes:
       - /opt/docker/transmission/config:/config
       - /opt/downloads:/downloads

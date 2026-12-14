@@ -1,0 +1,10 @@
+id=webmin
+name=Webmin
+category=system
+yml=webmin.yml
+port=10000
+deps=
+tags=system
+type=docker
+dir=webmin
+desc=系统管理面板

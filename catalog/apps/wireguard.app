@@ -1,0 +1,10 @@
+id=wireguard
+name=WireGuard
+category=network
+yml=wireguard.yml
+port=51820
+deps=
+tags=vpn
+type=docker
+dir=wireguard
+desc=VPN

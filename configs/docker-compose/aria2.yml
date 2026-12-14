@@ -6,10 +6,10 @@ services:
     container_name: aria2
     restart: unless-stopped
     environment:
-      - PUID=1000
-      - PGID=1000
+      - PUID=__PUID__
+      - PGID=__PGID__
       - TZ=Asia/Shanghai
-      - RPC_SECRET=pttools_change_me
+      - RPC_SECRET=__PT_RPC_SECRET__
       - RPC_PORT=6800
       - LISTEN_PORT=6888
     volumes:

@@ -1,0 +1,10 @@
+id=organizr
+name=Organizr
+category=system
+yml=organizr.yml
+port=9983
+deps=
+tags=dashboard
+type=docker
+dir=organizr
+desc=服务导航页

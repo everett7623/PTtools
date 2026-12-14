@@ -1,0 +1,10 @@
+id=musictab
+name=MusicTab
+category=media
+yml=musictab.yml
+port=8338
+deps=
+tags=media
+type=docker
+dir=musictab
+desc=音乐标签

@@ -1,7 +1,7 @@
 #!/bin/bash
 # ===================================================================================================
 # PTtools v3 — 声明式 PT/种子箱工作台
-# 作者: Jensfrank (GitHub: everett7623)
+# 作者: everettlabs (GitHub: everett7623)
 # 使用: bash <(wget -qO- https://raw.githubusercontent.com/everett7623/PTtools/main/pttools.sh)
 #       sudo bash pttools.sh
 # ===================================================================================================
@@ -201,6 +201,9 @@ PTtools ${PTTOOLS_VERSION}
   sudo bash pttools.sh --self-update
   sudo bash pttools.sh --validate-catalog
   sudo bash scripts/maintain/catalog_export.sh
+
+  # 危险操作（jerry / 危险卸载等）--yes 无效，需：
+  #   PTTOOLS_CONFIRM_DANGER=yes sudo bash pttools.sh --install qb:jerry
 EOF
 }
 

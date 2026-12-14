@@ -2,7 +2,7 @@
 # 脚本描述: Nginx Proxy Manager反向代理管理工具的Docker Compose配置
 # 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/npm.yml
 # 使用方法: docker-compose -f npm.yml up -d
-# 作者: Jensfrank
+# 作者: everettlabs
 # 更新时间: 2025-06-29
 
 version: '3.8'
@@ -14,10 +14,10 @@ services:
     restart: unless-stopped
     environment:
       - TZ=Asia/Shanghai
-      - MYSQL_ROOT_PASSWORD=npm_root_password
+      - MYSQL_ROOT_PASSWORD=__PT_DB_ROOT_PASS__
       - MYSQL_DATABASE=npm
       - MYSQL_USER=npm
-      - MYSQL_PASSWORD=npm_password
+      - MYSQL_PASSWORD=__PT_DB_PASS__
     volumes:
       - /opt/docker/npm/db:/var/lib/mysql
     networks:
@@ -32,7 +32,7 @@ services:
       - DB_MYSQL_HOST=npm-db
       - DB_MYSQL_PORT=3306
       - DB_MYSQL_USER=npm
-      - DB_MYSQL_PASSWORD=npm_password
+      - DB_MYSQL_PASSWORD=__PT_DB_PASS__
       - DB_MYSQL_NAME=npm
     volumes:
       - /opt/docker/npm/data:/data

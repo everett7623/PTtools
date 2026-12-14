@@ -1,0 +1,10 @@
+id=sakura
+name=Sakura Frp
+category=network
+yml=sakura.yml
+port=N/A
+deps=
+tags=frp
+type=docker
+dir=sakura
+desc=Sakura FRP 客户端

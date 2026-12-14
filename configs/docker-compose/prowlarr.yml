@@ -5,8 +5,8 @@ services:
     image: linuxserver/prowlarr:latest
     container_name: prowlarr
     environment:
-      - PUID=0
-      - PGID=0
+      - PUID=__PUID__
+      - PGID=__PGID__
       - TZ=Asia/Shanghai
     volumes:
       - /opt/docker/prowlarr/config:/config
