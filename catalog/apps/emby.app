@@ -1,0 +1,10 @@
+id=emby
+name=Emby
+category=media
+yml=emby.yml
+port=8096
+deps=
+tags=popular,media
+type=docker
+dir=emby
+desc=媒体服务器

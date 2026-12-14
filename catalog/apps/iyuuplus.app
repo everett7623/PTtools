@@ -1,0 +1,10 @@
+id=iyuuplus
+name=IYUUPlus
+category=automation
+yml=iyuuplus.yml
+port=8780
+deps=
+tags=popular,pt
+type=docker
+dir=iyuuplus
+desc=辅种助手

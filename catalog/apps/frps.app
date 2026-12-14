@@ -1,0 +1,10 @@
+id=frps
+name=Frps
+category=network
+yml=frps.yml
+port=7000
+deps=
+tags=network
+type=docker
+dir=frps
+desc=内网穿透服务端

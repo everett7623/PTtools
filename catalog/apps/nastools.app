@@ -1,0 +1,10 @@
+id=nastools
+name=NasTools
+category=pt
+yml=nastools.yml
+port=3003
+deps=
+tags=pt,automation
+type=docker
+dir=nastools
+desc=NAS 工具箱

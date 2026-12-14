@@ -1,0 +1,4 @@
+id=download
+name=下载管理栈
+apps=qbittorrent,transmission,aria2,vertex
+desc=下载器 + Vertex

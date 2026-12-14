@@ -1,0 +1,10 @@
+id=qb439
+name=qBittorrent 4.3.9 Classic
+category=download
+yml=
+port=8080
+deps=
+tags=classic,pt
+type=native_qb_classic
+dir=qb_native_439
+desc=经典刷流编译版

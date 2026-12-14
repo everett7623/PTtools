@@ -1,0 +1,10 @@
+id=lucky
+name=Lucky
+category=network
+yml=lucky.yml
+port=16601
+deps=
+tags=network
+type=docker
+dir=lucky
+desc=网络工具箱

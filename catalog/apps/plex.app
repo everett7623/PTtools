@@ -1,0 +1,10 @@
+id=plex
+name=Plex
+category=media
+yml=plex.yml
+port=32400
+deps=
+tags=media
+type=docker
+dir=plex
+desc=Plex 媒体服务

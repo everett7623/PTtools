@@ -1,0 +1,10 @@
+id=qbittorrent-latest
+name=qBittorrent Latest
+category=download
+yml=qbittorrent-latest.yml
+port=8090
+deps=
+tags=popular,official
+type=docker
+dir=qbittorrent-latest
+desc=linuxserver 最新版

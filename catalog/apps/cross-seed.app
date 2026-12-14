@@ -1,0 +1,10 @@
+id=cross-seed
+name=Cross-Seed
+category=automation
+yml=cross-seed.yml
+port=2468
+deps=
+tags=pt
+type=docker
+dir=cross-seed
+desc=跨站辅种

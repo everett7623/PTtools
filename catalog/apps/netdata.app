@@ -1,0 +1,10 @@
+id=netdata
+name=Netdata
+category=system
+yml=netdata.yml
+port=19999
+deps=
+tags=monitor
+type=docker
+dir=netdata
+desc=系统监控

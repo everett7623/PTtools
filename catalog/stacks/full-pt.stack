@@ -1,0 +1,4 @@
+id=full-pt
+name=完整 PT 栈
+apps=qbittorrent,transmission,emby,moviepilot,iyuuplus,sonarr,radarr,vertex,autobrr,homepage,watchtower,netdata
+desc=下载+媒体+自动化+监控

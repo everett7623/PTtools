@@ -1,0 +1,10 @@
+id=jackett
+name=Jackett
+category=automation
+yml=jackett.yml
+port=9117
+deps=
+tags=arr
+type=docker
+dir=jackett
+desc=种子索引代理

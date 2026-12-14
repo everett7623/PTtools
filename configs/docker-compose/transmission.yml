@@ -18,7 +18,7 @@ services:
       - TZ=Asia/Shanghai
       - TRANSMISSION_WEB_HOME=/transmission-web-control/
       - USER=admin
-      - PASS=admin123
+      - PASS=changeme_please
     volumes:
       - /opt/docker/transmission/config:/config
       - /opt/downloads:/downloads

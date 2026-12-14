@@ -13,6 +13,21 @@ CYAN='\033[0;36m'
 WHITE='\033[1;37m'
 NC='\033[0m'
 
+# 可由 PTtools 传入: user pass web_port bt_port 或环境变量
+QB_INSTALL_USER="${1:-${PTTOOLS_QB_USER:-admin}}"
+QB_INSTALL_PASS="${2:-${PTTOOLS_QB_PASS:-}}"
+QB_WEBUI_PORT="${3:-${PTTOOLS_QB_WEB_PORT:-8080}}"
+QB_BT_PORT="${4:-${PTTOOLS_QB_BT_PORT:-8999}}"
+if [[ -z "$QB_INSTALL_PASS" ]]; then
+    if command -v openssl &>/dev/null; then
+        QB_INSTALL_PASS="$(openssl rand -base64 24 | tr -d '/+=' | head -c 16)"
+    else
+        QB_INSTALL_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 16)"
+    fi
+fi
+# 首次写入配置仍用已知 PBKDF2(adminadmin)，启动后经 API 改为 QB_INSTALL_PASS
+QB_BOOTSTRAP_PASS="adminadmin"
+
 # 日志函数
 log_info() {
     echo -e "${GREEN}[INFO]${NC} $1"
@@ -191,28 +206,28 @@ configure_qbittorrent() {
     # 删除可能存在的旧配置
     rm -f /home/qbittorrent/.config/qBittorrent/qBittorrent.conf
     
-    # 创建最简单但有效的配置文件
-    cat > /home/qbittorrent/.config/qBittorrent/qBittorrent.conf << 'EOF'
+    # 创建配置（启动口令为 bootstrap，随后 API 改为用户密码）
+    cat > /home/qbittorrent/.config/qBittorrent/qBittorrent.conf << EOF
 [BitTorrent]
-Session\DefaultSavePath=/opt/downloads
-Session\TempPath=/opt/downloads/incomplete
-Session\TempPathEnabled=true
-Session\Port=8999
+Session\\DefaultSavePath=/opt/downloads
+Session\\TempPath=/opt/downloads/incomplete
+Session\\TempPathEnabled=true
+Session\\Port=${QB_BT_PORT}
 
 [Preferences]
-Downloads\SavePath=/opt/downloads
-Downloads\TempPath=/opt/downloads/incomplete
-Downloads\TempPathEnabled=true
-Downloads\UseIncompleteExtension=true
-WebUI\Username=admin
-WebUI\Password_PBKDF2="@ByteArray(ARQ77eY1NUZaQsuDHbIMCA==:0WMRkYTUWVT9wVvdDtHAjU9b3b7uB8NR1Gur2hmQCvCDpm39Q+PsJRJPaCU51dEiz+dTzh8qbPsL8WkFljQYFQ==)"
-WebUI\LocalHostAuth=false
-WebUI\Port=8080
-Connection\PortRangeMin=8999
-Connection\PortRangeMax=8999
+Downloads\\SavePath=/opt/downloads
+Downloads\\TempPath=/opt/downloads/incomplete
+Downloads\\TempPathEnabled=true
+Downloads\\UseIncompleteExtension=true
+WebUI\\Username=${QB_INSTALL_USER}
+WebUI\\Password_PBKDF2="@ByteArray(ARQ77eY1NUZaQsuDHbIMCA==:0WMRkYTUWVT9wVvdDtHAjU9b3b7uB8NR1Gur2hmQCvCDpm39Q+PsJRJPaCU51dEiz+dTzh8qbPsL8WkFljQYFQ==)"
+WebUI\\LocalHostAuth=false
+WebUI\\Port=${QB_WEBUI_PORT}
+Connection\\PortRangeMin=${QB_BT_PORT}
+Connection\\PortRangeMax=${QB_BT_PORT}
 
 [Application]
-FileLogger\Enabled=false
+FileLogger\\Enabled=false
 
 [Core]
 AutoDeleteAddedTorrentFile=Never
@@ -221,12 +236,10 @@ AutoDeleteAddedTorrentFile=Never
 MigrationVersion=4
 EOF
 
-    # 设置配置文件权限
     chown qbittorrent:qbittorrent /home/qbittorrent/.config/qBittorrent/qBittorrent.conf
     chmod 600 /home/qbittorrent/.config/qBittorrent/qBittorrent.conf
     
-    log_info "配置文件创建完成"
-    log_warn "默认登录信息: 用户名=admin, 密码=adminadmin"
+    log_info "配置文件创建完成（用户: ${QB_INSTALL_USER}, WebUI: ${QB_WEBUI_PORT}）"
 }
 
 # 创建systemd服务
@@ -244,7 +257,7 @@ User=qbittorrent
 Group=qbittorrent
 UMask=007
 WorkingDirectory=/home/qbittorrent
-ExecStart=/usr/local/bin/qbittorrent-nox --webui-port=8080 --profile=/home/qbittorrent
+ExecStart=/usr/local/bin/qbittorrent-nox --webui-port=${QB_WEBUI_PORT} --profile=/home/qbittorrent
 Restart=on-failure
 TimeoutStopSec=1800
 
@@ -273,8 +286,8 @@ force_set_download_path() {
     local attempt=1
     
     while [ $attempt -le $max_attempts ]; do
-        if curl -s -f http://localhost:8080 > /dev/null 2>&1; then
-            log_info "WebUI已启动，正在配置路径..."
+        if curl -s -f "http://localhost:${QB_WEBUI_PORT}" > /dev/null 2>&1; then
+            log_info "WebUI已启动，正在配置路径与密码..."
             break
         fi
         log_info "等待WebUI启动... ($attempt/$max_attempts)"
@@ -287,27 +300,24 @@ force_set_download_path() {
         return 1
     fi
     
-    # 尝试通过API设置路径
     local login_response
     login_response=$(curl -s -c /tmp/qb_cookies.txt \
-        -d "username=admin&password=adminadmin" \
-        "http://localhost:8080/api/v2/auth/login" 2>/dev/null)
+        -d "username=${QB_INSTALL_USER}&password=${QB_BOOTSTRAP_PASS}" \
+        "http://localhost:${QB_WEBUI_PORT}/api/v2/auth/login" 2>/dev/null)
     
-    if [ $? -eq 0 ]; then
-        log_info "成功登录WebUI，正在设置下载路径..."
+    if [[ "$login_response" == "Ok." ]]; then
+        log_info "成功登录WebUI，正在设置下载路径与密码..."
         
-        # 设置首选项
         curl -s -b /tmp/qb_cookies.txt \
-            -d "json={\"save_path\":\"/opt/downloads\",\"temp_path_enabled\":true,\"temp_path\":\"/opt/downloads/incomplete\"}" \
-            "http://localhost:8080/api/v2/app/setPreferences" 2>/dev/null
+            -d "json={\"save_path\":\"/opt/downloads\",\"temp_path_enabled\":true,\"temp_path\":\"/opt/downloads/incomplete\",\"web_ui_password\":\"${QB_INSTALL_PASS}\"}" \
+            "http://localhost:${QB_WEBUI_PORT}/api/v2/app/setPreferences" 2>/dev/null
         
-        # 清理cookies文件
         rm -f /tmp/qb_cookies.txt
         
         log_info "API配置完成"
         return 0
     else
-        log_warn "API登录失败"
+        log_warn "API登录失败（请手动用初始口令登录后修改密码）"
         return 1
     fi
 }
@@ -347,13 +357,13 @@ configure_firewall() {
     
     # 检查并配置iptables/firewalld
     if command -v ufw &> /dev/null; then
-        ufw allow 8080/tcp
-        ufw allow 8999/tcp
-        ufw allow 8999/udp
+        ufw allow ${QB_WEBUI_PORT}/tcp
+        ufw allow ${QB_BT_PORT}/tcp
+        ufw allow ${QB_BT_PORT}/udp
     elif command -v firewall-cmd &> /dev/null; then
-        firewall-cmd --permanent --add-port=8080/tcp
-        firewall-cmd --permanent --add-port=8999/tcp
-        firewall-cmd --permanent --add-port=8999/udp
+        firewall-cmd --permanent --add-port=${QB_WEBUI_PORT}/tcp
+        firewall-cmd --permanent --add-port=${QB_BT_PORT}/tcp
+        firewall-cmd --permanent --add-port=${QB_BT_PORT}/udp
         firewall-cmd --reload
     fi
     
@@ -380,38 +390,14 @@ show_installation_result() {
     echo -e "   安装目录:        ${WHITE}/home/qbittorrent${NC}"
     echo -e "   运行用户:        ${WHITE}qbittorrent${NC}"
     echo
-    echo -e "${CYAN}🌐 访问信息:${NC}"
-    echo -e "   WebUI地址:       ${WHITE}http://$SERVER_IP:8080${NC}"
-    echo -e "   用户名:          ${WHITE}admin${NC}"
-    echo -e "   密码:            ${WHITE}adminadmin${NC}"
-    echo -e "   BT端口:          ${WHITE}$QB_PORT${NC}"
+    echo -e "${CYAN}访问信息:${NC}"
+    echo -e "   WebUI地址:       ${WHITE}http://$SERVER_IP:${QB_WEBUI_PORT}${NC}"
+    echo -e "   用户名:          ${WHITE}${QB_INSTALL_USER}${NC}"
+    echo -e "   密码:            ${WHITE}${QB_INSTALL_PASS}${NC}"
+    echo -e "   BT端口:          ${WHITE}${QB_BT_PORT}${NC}"
     echo
-    echo -e "${CYAN}📁 目录信息:${NC}"
-    echo -e "   下载目录:        ${WHITE}/opt/downloads${NC}"
-    echo -e "   完成目录:        ${WHITE}/opt/downloads/complete${NC}"
-    echo -e "   未完成目录:      ${WHITE}/opt/downloads/incomplete${NC}"
-    echo -e "   监控目录:        ${WHITE}/opt/downloads/watch${NC}"
-    echo -e "   配置目录:        ${WHITE}/home/qbittorrent/.config/qBittorrent${NC}"
-    echo
-    echo -e "${CYAN}🔧 服务管理:${NC}"
-    echo -e "   启动服务:        ${WHITE}systemctl start qbittorrent${NC}"
-    echo -e "   停止服务:        ${WHITE}systemctl stop qbittorrent${NC}"
-    echo -e "   重启服务:        ${WHITE}systemctl restart qbittorrent${NC}"
-    echo -e "   查看状态:        ${WHITE}systemctl status qbittorrent${NC}"
-    echo -e "   查看日志:        ${WHITE}journalctl -u qbittorrent -f${NC}"
-    echo
-    echo -e "${YELLOW}⚠️  重要提醒:${NC}"
-    echo -e "   1. 首次登录后请及时修改默认密码"
-    echo -e "   2. 如果下载路径显示不正确，请在WebUI设置中手动修改为: ${WHITE}/opt/downloads${NC}"
-    echo -e "   3. 防火墙已自动配置，如有问题请检查防火墙设置"
-    echo -e "   4. 建议重启系统以确保所有优化生效"
-    echo
-    echo -e "${CYAN}📖 路径修改方法:${NC}"
-    echo -e "   1. 登录WebUI: http://$SERVER_IP:8080"
-    echo -e "   2. 进入 工具 -> 选项 -> 下载"
-    echo -e "   3. 将 '默认保存路径' 修改为: ${WHITE}/opt/downloads${NC}"
-    echo -e "   4. 将 '保存未完成的torrent到' 修改为: ${WHITE}/opt/downloads/incomplete${NC}"
-    echo -e "   5. 点击 '应用' 保存设置"
+    echo -e "${YELLOW}请立即保存密码；脚本日志不会记录明文密码。${NC}"
+    echo -e "${CYAN}服务管理: systemctl {start|stop|restart|status} qbittorrent${NC}"
     echo
 }
 

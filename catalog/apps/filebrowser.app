@@ -1,0 +1,10 @@
+id=filebrowser
+name=Filebrowser
+category=network
+yml=filebrowser.yml
+port=8082
+deps=
+tags=popular,files
+type=docker
+dir=filebrowser
+desc=网页文件管理

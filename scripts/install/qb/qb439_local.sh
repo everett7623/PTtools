@@ -20,6 +20,18 @@ LIBTORRENT_VERSION="1.2.19"
 INSTALL_DIR="/home/qbittorrent"
 SERVICE_USER="qbittorrent"
 
+QB_INSTALL_USER="${1:-${PTTOOLS_QB_USER:-admin}}"
+QB_INSTALL_PASS="${2:-${PTTOOLS_QB_PASS:-}}"
+QB_WEBUI_PORT="${3:-${PTTOOLS_QB_WEB_PORT:-8080}}"
+QB_BT_PORT="${4:-${PTTOOLS_QB_BT_PORT:-8999}}"
+if [[ -z "$QB_INSTALL_PASS" ]]; then
+    if command -v openssl &>/dev/null; then
+        QB_INSTALL_PASS="$(openssl rand -base64 24 | tr -d '/+=' | head -c 16)"
+    else
+        QB_INSTALL_PASS="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 16)"
+    fi
+fi
+
 # 日志函数
 log_info() {
     echo -e "${GREEN}[INFO]${NC} $1"
@@ -280,11 +292,7 @@ setup_user_and_directories() {
 generate_config() {
     log_info "生成qBittorrent配置文件..."
     
-    # 生成随机端口 (范围: 10000-65000)
-    RANDOM_PORT=$((RANDOM % 55000 + 10000))
-    
-    # 获取服务器IP
-    SERVER_IP=$(curl -s ip.sb || curl -s ipinfo.io/ip || echo "0.0.0.0")
+    RANDOM_PORT="${QB_BT_PORT:-$((RANDOM % 55000 + 10000))}"
     
     cat > "$INSTALL_DIR/.config/qBittorrent/qBittorrent.conf" << EOF
 [Application]
@@ -311,13 +319,13 @@ Session\\GlobalDLSpeedLimit=0
 Session\\GlobalUPSpeedLimit=0
 
 [Preferences]
-WebUI\\Port=8080
-WebUI\\Username=admin
+WebUI\\Port=${QB_WEBUI_PORT}
+WebUI\\Username=${QB_INSTALL_USER}
 WebUI\\Password_PBKDF2="@ByteArray(ARQ77eY1NUZaQsuDHbIMCA==:0WMRkYTUWVT9wVvdDtHAjU9b3b7uB8NR1Gur2hmQCvCDpm39Q+PsJRJPaCU51dEiz+dTzh8qbPsL8WkFljQYFQ==)"
 WebUI\\LocalHostAuth=false
 WebUI\\AuthSubnetWhitelistEnabled=false
-WebUI\\CSRFProtection=false
-WebUI\\ClickjackingProtection=false
+WebUI\\CSRFProtection=true
+WebUI\\ClickjackingProtection=true
 Downloads\\SavePath=$INSTALL_DIR/Downloads
 Downloads\\TempPath=$INSTALL_DIR/Downloads/incomplete
 Downloads\\ScanDirs\\1\\enabled=true
@@ -339,11 +347,11 @@ Queueing\\MaxActiveTorrents=10
 Queueing\\MaxActiveUploads=5
 EOF
 
-    # 设置配置文件权限
     chown -R "$SERVICE_USER":"$SERVICE_USER" "$INSTALL_DIR/.config"
     chmod 600 "$INSTALL_DIR/.config/qBittorrent/qBittorrent.conf"
     
-    log_info "配置文件生成完成 (端口: $RANDOM_PORT)"
+    log_info "配置文件生成完成 (BT端口: $RANDOM_PORT, WebUI: ${QB_WEBUI_PORT})"
+    log_warn "首次可用 bootstrap 口令 adminadmin；请立刻在 WebUI 改为: ${QB_INSTALL_PASS}"
 }
 
 # 创建systemd服务文件
@@ -362,7 +370,7 @@ Type=exec
 User=$SERVICE_USER
 Group=$SERVICE_USER
 UMask=0002
-ExecStart=/usr/local/bin/qbittorrent-nox --webui-port=8080
+ExecStart=/usr/local/bin/qbittorrent-nox --webui-port=${QB_WEBUI_PORT}
 ExecStop=/bin/kill -HUP \$MAINPID
 Restart=on-failure
 RestartSec=5
@@ -491,27 +499,13 @@ show_installation_result() {
     echo -e "   运行用户:        ${WHITE}$SERVICE_USER${NC}"
     echo
     echo -e "${CYAN}🌐 访问信息:${NC}"
-    echo -e "   WebUI地址:       ${WHITE}http://$SERVER_IP:8080${NC}"
-    echo -e "   用户名:          ${WHITE}admin${NC}"
-    echo -e "   密码:            ${WHITE}adminadmin${NC}"
+    echo -e "   WebUI地址:       ${WHITE}http://$SERVER_IP:${QB_WEBUI_PORT}${NC}"
+    echo -e "   用户名:          ${WHITE}${QB_INSTALL_USER}${NC}"
+    echo -e "   建议密码:        ${WHITE}${QB_INSTALL_PASS}${NC}"
     echo -e "   BT端口:          ${WHITE}$QB_PORT${NC}"
     echo
-    echo -e "${CYAN}📁 目录信息:${NC}"
-    echo -e "   下载目录:        ${WHITE}$INSTALL_DIR/Downloads${NC}"
-    echo -e "   监控目录:        ${WHITE}$INSTALL_DIR/watch${NC}"
-    echo -e "   配置目录:        ${WHITE}$INSTALL_DIR/.config/qBittorrent${NC}"
-    echo
-    echo -e "${CYAN}🔧 服务管理:${NC}"
-    echo -e "   启动服务:        ${WHITE}systemctl start qbittorrent${NC}"
-    echo -e "   停止服务:        ${WHITE}systemctl stop qbittorrent${NC}"
-    echo -e "   重启服务:        ${WHITE}systemctl restart qbittorrent${NC}"
-    echo -e "   查看状态:        ${WHITE}systemctl status qbittorrent${NC}"
-    echo -e "   查看日志:        ${WHITE}journalctl -u qbittorrent -f${NC}"
-    echo
-    echo -e "${YELLOW}⚠️  重要提醒:${NC}"
-    echo -e "   1. 首次登录后请及时修改默认密码"
-    echo -e "   2. 建议在WebUI中进行进一步的个性化配置"
-    echo -e "   3. 防火墙已自动配置，如有问题请检查防火墙设置"
+    echo -e "${YELLOW}首次若仍为 bootstrap 口令 adminadmin，请立即改为上方建议密码。${NC}"
+    echo -e "${CYAN}服务: systemctl {start|stop|restart|status} qbittorrent${NC}"
     echo
 }
 

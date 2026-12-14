@@ -26,7 +26,7 @@ services:
     volumes:
       - /opt/docker/vaultwarden/data:/data
     ports:
-      - "8780:80"
+      - "8222:80"
       - "3012:3012"
     networks:
       - pttools

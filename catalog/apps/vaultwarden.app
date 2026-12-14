@@ -1,0 +1,10 @@
+id=vaultwarden
+name=Vaultwarden
+category=system
+yml=vaultwarden.yml
+port=8222
+deps=
+tags=security
+type=docker
+dir=vaultwarden
+desc=密码库

@@ -1,0 +1,10 @@
+id=alist
+name=Alist
+category=network
+yml=alist.yml
+port=5244
+deps=
+tags=popular,files
+type=docker
+dir=alist
+desc=网盘列表

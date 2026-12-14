@@ -1,0 +1,10 @@
+id=qb438
+name=qBittorrent 4.3.8 Classic
+category=download
+yml=
+port=8080
+deps=
+tags=classic,pt
+type=native_qb_classic
+dir=qb_native_438
+desc=经典刷流编译版

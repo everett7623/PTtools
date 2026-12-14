@@ -1,0 +1,10 @@
+id=npm
+name=Nginx Proxy Manager
+category=network
+yml=npm.yml
+port=81
+deps=
+tags=proxy
+type=docker
+dir=npm
+desc=反向代理面板

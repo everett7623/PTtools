@@ -24,6 +24,7 @@ services:
       - "8080:8080"
       - "6881:6881"
       - "6881:6881/udp"
+    # app_dir aligned with /opt/docker/qbittorrent
     networks:
       - pttools
 

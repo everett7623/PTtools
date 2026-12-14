@@ -1,0 +1,10 @@
+id=ikaros
+name=Ikaros
+category=pt
+yml=ikaros.yml
+port=9999
+deps=
+tags=pt,scrape
+type=docker
+dir=ikaros
+desc=刮削小姐姐

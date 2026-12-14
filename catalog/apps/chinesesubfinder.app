@@ -1,0 +1,10 @@
+id=chinesesubfinder
+name=ChineseSubFinder
+category=pt
+yml=chinesesubfinder.yml
+port=19035
+deps=
+tags=pt,sub
+type=docker
+dir=chinesesubfinder
+desc=中文字幕

@@ -1,0 +1,10 @@
+id=clouddrive2
+name=Clouddrive2
+category=network
+yml=clouddrive2.yml
+port=19798
+deps=
+tags=files
+type=docker
+dir=clouddrive2
+desc=网盘挂载

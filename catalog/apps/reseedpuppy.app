@@ -1,0 +1,10 @@
+id=reseedpuppy
+name=ReseedPuppy
+category=automation
+yml=reseedpuppy.yml
+port=5000
+deps=
+tags=pt
+type=docker
+dir=reseedpuppy
+desc=辅种小狗

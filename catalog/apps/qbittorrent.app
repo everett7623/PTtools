@@ -1,0 +1,10 @@
+id=qbittorrent
+name=qBittorrent 4.6.7
+category=download
+yml=qbittorrent-4.6.7.yml
+port=8080
+deps=
+tags=popular,official
+type=docker
+dir=qbittorrent
+desc=官方发行 Docker 版

@@ -1,0 +1,10 @@
+id=calibre-web
+name=Calibre-Web
+category=media
+yml=calibre-web.yml
+port=8083
+deps=
+tags=media
+type=docker
+dir=calibre-web
+desc=电子书

@@ -1,0 +1,10 @@
+id=autobrr
+name=Autobrr
+category=automation
+yml=autobrr.yml
+port=7337
+deps=
+tags=pt
+type=docker
+dir=autobrr
+desc=IRC 自动下载
