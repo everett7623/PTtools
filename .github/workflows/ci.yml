@@ -108,12 +108,14 @@ jobs:
             export PTTOOLS_CONFIG="${tmp_etc}/config.env"
             export PTTOOLS_INSTALLED="${tmp_etc}/installed.list"
             export PTTOOLS_BACKUP_ROOT="${tmp_etc}/backups"
-            printf 'PTTOOLS_VERSION=v3.0.2\nDOCKER_DIR=/opt/docker\n' > "$PTTOOLS_CONFIG"
+            export DOCKER_DIR="${tmp_etc}/docker"
+            export DOWNLOADS_DIR="${tmp_etc}/downloads"
+            printf "PTTOOLS_VERSION=v3.0.2\nDOCKER_DIR=%s\nDOWNLOADS_DIR=%s\n" "$DOCKER_DIR" "$DOWNLOADS_DIR" > "$PTTOOLS_CONFIG"
             PTTOOLS_VERSION="v3.1.1"
             ensure_config_env
             [[ "$PTTOOLS_VERSION" == "v3.1.1" ]]
             # Regression: empty installed.list must not print duplicate 0 newline
-            strip_lines="$(ui_status_strip | wc -l | tr -d ' ')"
+            strip_lines="$(ui_status_strip | wc -l | tr -d " ")"
             [[ "$strip_lines" == "1" ]]
             rm -rf "$tmp_etc"
             echo "patch_compose_paths & regression unit tests passed"
