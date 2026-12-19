@@ -1,5 +1,23 @@
 # Changelog
 
+## v3.0.2 — 2026-12-19
+
+### 关键修复
+- 修复 `patch_compose_paths()` 正则覆盖多卷与跨应用挂载路径的问题，保留子目录卷、含空格路径，并同步替换 `UID/GID/TZ` 与自动创建单文件卷（如 `filebrowser`）
+- 61 个 Compose 模板共享网络 `pttools` 改为 `external: true`，安装前自动创建共享网络，解决多应用部署网络标签冲突；移除弃用 `version: '3.8'` 顶层键
+- 修复 `lib/catalog.sh` 在 `pt_source()` 函数内 `source` 时未用 `declare -gA/-ga` 导致的关联数组作用域 Bug，并用纯 Bash 去空格提升加载速度
+- 核验并替换 11 个失效或错配 Docker 镜像（`allinone`、`byte-muse`、`cloudsaver`、`dockercopilot`、`harvest`、`memos`、`metatube`、`music-tag`、`musictab`、`reseedpuppy`、`webmin`）
+- 对齐 8 处 Catalog 与 Compose 端口差异并消除 `nastools` / `sun-panel` 3002 端口冲突；`catalog_validate` 增加 `.app` 与 `.yml` 端口交叉校验及碰撞检测
+
+### 安全与稳定性
+- 消除 `qb_jerry.sh` 中的 `eval` 命令注入风险，改为临时脚本 + 数组传参
+- 加固 `qb438_local.sh`（自动探测多架构/多发行版 Boost 路径、API 改密安全转义）与 `qb439_local.sh`（WebUI API 自动应用随机密码、自定义端口放行、幂等 drop-in 优化、非交互不阻塞、默认关闭 DHT/PeX/LSD）
+- 修复 `ptboost.sh` 覆写配置重置密码/端口/路径问题，改为保留原凭据与端口、默认关闭 DHT/PeX/LSD、保持 CSRF/Clickjacking 防护并移除每小时重启 cron
+- `vaultwarden.yml` 默认关闭公开注册（`SIGNUPS_ALLOWED=false`）并注入随机 `ADMIN_TOKEN`
+- 修复 `vps_optimize.sh` / `uninstall.sh` 行尾 CRLF、新增 `.gitattributes` 锁定 LF 并将全部 `.sh` 设为可执行（`100755`）；卸载脚本全面接入 `confirm_danger` 并修复包装脚本传参
+- `pttools.sh` 支持 `wget` 回退、校验 `--install` 参数，并允许 `--validate-catalog`/`--doctor`/`--list` 非 root 运行
+- 新增 GitHub Actions CI（`.github/workflows/ci.yml`）自动校验 LF、`bash -n`、`shellcheck`、目录与 YAML 完整性
+
 ## v3.0.1 — 2026-12-15
 
 - 作者署名统一为 everettlabs
