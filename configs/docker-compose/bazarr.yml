@@ -1,11 +1,9 @@
 # 脚本名称: bazarr.yml
 # 脚本描述: Bazarr字幕自动化管理工具的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/bazarr.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/bazarr.yml
 # 使用方法: docker-compose -f bazarr.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   bazarr:
@@ -27,5 +25,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

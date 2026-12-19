@@ -1,15 +1,13 @@
 # 脚本名称: music-tag.yml
 # 脚本描述: Music-Tag音乐标签编辑工具的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/music-tag.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/music-tag.yml
 # 使用方法: docker-compose -f music-tag.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
 
-version: '3.8'
-
 services:
   music-tag:
-    image: linuxserver/beets:latest
+    image: xhongc/music_tag_web:latest
     container_name: music-tag
     restart: unless-stopped
     environment:
@@ -17,15 +15,15 @@ services:
       - PUID=__PUID__
       - PGID=__PGID__
     volumes:
-      - /opt/docker/music-tag/config:/config
-      - /opt/docker/lidarr/music:/music
+      - /opt/docker/music-tag/config:/app/data
+      - /opt/docker/lidarr/music:/app/media
       - /opt/downloads:/downloads
     ports:
-      - "8337:8337"
+      - "8000:8001"
     networks:
       - pttools
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

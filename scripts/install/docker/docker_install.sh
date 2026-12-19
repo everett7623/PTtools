@@ -119,27 +119,44 @@ fetch_compose_file() {
     return 1
 }
 
-# Rewrite hard-coded /opt/docker and /opt/downloads paths; inject PUID/PGID + secrets
+# Ensure shared Docker bridge network exists (used as external: true by compose templates)
+ensure_docker_network() {
+    local net="${1:-pttools}"
+    if ! docker network inspect "$net" &>/dev/null; then
+        log_step "创建共享 Docker 网络: ${net}"
+        if ! docker network create --driver bridge "$net" &>> "$PTTOOLS_LOG_FILE"; then
+            log_error "创建 Docker 网络 ${net} 失败"
+            return 1
+        fi
+    fi
+    return 0
+}
+
+# Rewrite root /opt/docker and /opt/downloads prefixes without collapsing subpaths or cross-app mounts;
+# inject PUID/PGID/TZ + random secrets
 patch_compose_paths() {
     local file="$1"
     local app_dir="$2"
-    local app_config_dir="${DOCKER_DIR}/${app_dir}/config"
 
-    # Replace any /opt/docker/<name>/... with our app dir
-    sed -i -E "s|/opt/docker/[^/]+/config|${app_config_dir}|g" "$file"
-    sed -i -E "s|/opt/docker/[^\"':[:space:]]+|${DOCKER_DIR}/${app_dir}|g" "$file"
+    # Replace root prefixes only (preserving /config, /data, /db, /media and cross-app mounts like /opt/docker/radarr/movies)
+    sed -i "s|/opt/docker|${DOCKER_DIR}|g" "$file"
     sed -i "s|/opt/downloads|${DOWNLOADS_DIR}|g" "$file"
 
-    # Env placeholders if present
+    # Explicit env/path placeholders if present
     sed -i "s|__PT_DOCKER_DIR__|${DOCKER_DIR}|g" "$file"
     sed -i "s|__PT_DOWNLOADS_DIR__|${DOWNLOADS_DIR}|g" "$file"
     sed -i "s|__PT_APP_DIR__|${app_dir}|g" "$file"
     sed -i "s|__PUID__|${PUID}|g" "$file"
     sed -i "s|__PGID__|${PGID}|g" "$file"
     sed -i "s|__TZ__|${TZ}|g" "$file"
-    # Legacy literal PUID/PGID → runtime values
+    # Legacy literal PUID/PGID/UID/GID/TZ → runtime values
     sed -i -E "s/PUID=[0-9]+/PUID=${PUID}/g" "$file"
     sed -i -E "s/PGID=[0-9]+/PGID=${PGID}/g" "$file"
+    sed -i -E "s/([[:space:]-])UID=[0-9]+/\1UID=${PUID}/g" "$file"
+    sed -i -E "s/([[:space:]-])GID=[0-9]+/\1GID=${PGID}/g" "$file"
+    sed -i -E "s/AUDIOBOOKSHELF_UID=[0-9]+/AUDIOBOOKSHELF_UID=${PUID}/g" "$file"
+    sed -i -E "s/AUDIOBOOKSHELF_GID=[0-9]+/AUDIOBOOKSHELF_GID=${PGID}/g" "$file"
+    sed -i -E "s|TZ=Asia/Shanghai|TZ=${TZ}|g" "$file"
 
     patch_compose_secrets "$file"
 }
@@ -195,6 +212,17 @@ install_compose_app() {
     fetch_compose_file "$yml_file" "$compose_path" || return 1
     patch_compose_paths "$compose_path" "$app_dir"
 
+    # Ensure single-file bind mounts exist as files (avoid Docker creating directories for them)
+    if grep -q "${app_root}/database.db:" "$compose_path" 2>/dev/null && [[ ! -e "${app_root}/database.db" ]]; then
+        touch "${app_root}/database.db"
+        chown "${PUID}:${PGID}" "${app_root}/database.db" 2>/dev/null || true
+    fi
+
+    # Ensure shared external network exists when referenced by compose
+    if grep -qE '^[[:space:]]*name:[[:space:]]*pttools[[:space:]]*$' "$compose_path" 2>/dev/null; then
+        ensure_docker_network "pttools" || return 1
+    fi
+
     local dc
     dc="$(docker_compose_bin)"
     local prev
@@ -245,8 +273,16 @@ update_compose_app() {
     local prev
     prev="$(pwd)"
     cd "$app_root" || return 1
-    $dc -f "$(basename "$yml")" pull &>> "$PTTOOLS_LOG_FILE"
-    $dc -f "$(basename "$yml")" up -d &>> "$PTTOOLS_LOG_FILE"
+    if ! $dc -f "$(basename "$yml")" pull &>> "$PTTOOLS_LOG_FILE"; then
+        log_error "拉取镜像失败: $app_dir（详见 $PTTOOLS_LOG_FILE）"
+        cd "$prev" || true
+        return 1
+    fi
+    if ! $dc -f "$(basename "$yml")" up -d &>> "$PTTOOLS_LOG_FILE"; then
+        log_error "重启容器失败: $app_dir（详见 $PTTOOLS_LOG_FILE）"
+        cd "$prev" || true
+        return 1
+    fi
     cd "$prev" || true
     log_info "已更新: $app_dir"
 }

@@ -1,11 +1,9 @@
 # 脚本名称: vaultwarden.yml
 # 脚本描述: Vaultwarden自建密码管理器的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/vaultwarden.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/vaultwarden.yml
 # 使用方法: docker-compose -f vaultwarden.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   vaultwarden:
@@ -15,8 +13,8 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - WEBSOCKET_ENABLED=true
-      - SIGNUPS_ALLOWED=true
-      - ADMIN_TOKEN=your_admin_token_here
+      - SIGNUPS_ALLOWED=false
+      - ADMIN_TOKEN=__PT_RPC_SECRET__
       - SMTP_HOST=
       - SMTP_FROM=
       - SMTP_PORT=587
@@ -33,5 +31,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

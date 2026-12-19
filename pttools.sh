@@ -32,14 +32,20 @@ pt_source() {
     fi
     local tmp
     tmp="$(mktemp)"
-    if curl -fsSL --retry 3 "${GITHUB_RAW}/${rel}" -o "$tmp"; then
+    local ok=0
+    if command -v curl &>/dev/null; then
+        curl -fsSL --retry 3 "${GITHUB_RAW}/${rel}" -o "$tmp" && ok=1
+    elif command -v wget &>/dev/null; then
+        wget -qO "$tmp" "${GITHUB_RAW}/${rel}" && ok=1
+    fi
+    if [[ $ok -eq 1 && -s "$tmp" ]]; then
         # shellcheck disable=SC1090
         source "$tmp"
         rm -f "$tmp"
         return 0
     fi
     rm -f "$tmp"
-    echo "无法加载模块: ${rel}" >&2
+    echo "无法加载模块: ${rel}（需要 curl 或 wget）" >&2
     return 1
 }
 
@@ -241,7 +247,18 @@ parse_args_and_run() {
             -h|--help) usage; exit 0 ;;
             -y|--yes) PTTOOLS_ASSUME_YES=1; export PTTOOLS_ASSUME_YES ;;
             --non-interactive) PTTOOLS_NONINTERACTIVE=1; PTTOOLS_ASSUME_YES=1; export PTTOOLS_NONINTERACTIVE PTTOOLS_ASSUME_YES ;;
-            --install) do_install="$2"; PTTOOLS_NONINTERACTIVE=1; PTTOOLS_ASSUME_YES=1; export PTTOOLS_NONINTERACTIVE PTTOOLS_ASSUME_YES; shift ;;
+            --install)
+                if [[ $# -lt 2 || -z "${2:-}" || "${2:-}" == -* ]]; then
+                    echo "错误: --install 需要指定目标（如 docker:emby 或 stack:seedbox-lite）" >&2
+                    usage
+                    exit 1
+                fi
+                do_install="$2"
+                PTTOOLS_NONINTERACTIVE=1
+                PTTOOLS_ASSUME_YES=1
+                export PTTOOLS_NONINTERACTIVE PTTOOLS_ASSUME_YES
+                shift
+                ;;
             --optimize) do_optimize=1; PTTOOLS_ASSUME_YES=1 ;;
             --update-all) do_update=1 ;;
             --backup) do_backup=1 ;;
@@ -256,32 +273,64 @@ parse_args_and_run() {
         shift
     done
 
-    if [[ -n "$do_install" || $do_optimize -eq 1 || $do_update -eq 1 || $do_backup -eq 1 || $do_list -eq 1 || $do_doctor -eq 1 || $do_dash -eq 1 || $do_wizard -eq 1 || $do_self -eq 1 || $do_validate -eq 1 ]]; then
-        check_root
-        check_system
-        ensure_config_env
-        create_directories
-        if [[ $do_validate -eq 1 ]]; then
-            catalog_validate
-            exit $?
+    # Read-only / CI-friendly actions do not require root or distro check
+    if [[ $do_validate -eq 1 && -z "$do_install" && $do_optimize -eq 0 && $do_update -eq 0 && $do_backup -eq 0 && $do_list -eq 0 && $do_doctor -eq 0 && $do_dash -eq 0 && $do_wizard -eq 0 && $do_self -eq 0 ]]; then
+        if [[ $EUID -ne 0 && ! -w "$LOG_DIR" ]]; then
+            LOG_DIR="/tmp/pttools-validate"
+            PTTOOLS_LOG_FILE="${LOG_DIR}/pttools.log"
         fi
-        [[ $do_doctor -eq 1 ]] && doctor_run
-        [[ $do_dash -eq 1 ]] && dashboard_show
-        [[ $do_wizard -eq 1 ]] && wizard_run
-        [[ $do_self -eq 1 ]] && selfupdate_run
-        [[ -n "$do_install" ]] && run_cli_install "$do_install"
+        catalog_validate
+        exit $?
+    fi
+
+    if [[ -n "$do_install" || $do_optimize -eq 1 || $do_update -eq 1 || $do_backup -eq 1 || $do_list -eq 1 || $do_doctor -eq 1 || $do_dash -eq 1 || $do_wizard -eq 1 || $do_self -eq 1 || $do_validate -eq 1 ]]; then
+        local rc=0
+        # Only mutating operations enforce root & distro checks
+        if [[ -n "$do_install" || $do_optimize -eq 1 || $do_update -eq 1 || $do_backup -eq 1 || $do_wizard -eq 1 || $do_self -eq 1 ]]; then
+            check_root
+            check_system
+            ensure_config_env
+            create_directories
+        else
+            [[ $EUID -eq 0 ]] && ensure_config_env || true
+        fi
+
+        if [[ $do_validate -eq 1 ]]; then
+            catalog_validate || rc=$?
+        fi
+        if [[ $do_doctor -eq 1 ]]; then
+            doctor_run || rc=$?
+        fi
+        if [[ $do_dash -eq 1 ]]; then
+            dashboard_show || rc=$?
+        fi
+        if [[ $do_wizard -eq 1 ]]; then
+            wizard_run || rc=$?
+        fi
+        if [[ $do_self -eq 1 ]]; then
+            selfupdate_run || rc=$?
+        fi
+        if [[ -n "$do_install" ]]; then
+            run_cli_install "$do_install" || rc=$?
+        fi
         if [[ $do_optimize -eq 1 ]]; then
             local rel="scripts/optimize/vps_optimize.sh"
             if [[ -n "$PTTOOLS_ROOT" && -f "${PTTOOLS_ROOT}/${rel}" ]]; then
-                bash "${PTTOOLS_ROOT}/${rel}"
+                bash "${PTTOOLS_ROOT}/${rel}" || rc=$?
             else
-                bash <(curl -fsSL "${GITHUB_RAW}/${rel}")
+                bash <(curl -fsSL "${GITHUB_RAW}/${rel}") || rc=$?
             fi
         fi
-        [[ $do_update -eq 1 ]] && update_all_docker_apps
-        [[ $do_backup -eq 1 ]] && backup_pttools
-        [[ $do_list -eq 1 ]] && registry_list
-        exit 0
+        if [[ $do_update -eq 1 ]]; then
+            update_all_docker_apps || rc=$?
+        fi
+        if [[ $do_backup -eq 1 ]]; then
+            backup_pttools || rc=$?
+        fi
+        if [[ $do_list -eq 1 ]]; then
+            registry_list || rc=$?
+        fi
+        exit "$rc"
     fi
 }
 

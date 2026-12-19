@@ -66,11 +66,19 @@ show_uninstall_menu() {
         2) uninstall_native_qb ;;
         3)
             local root="${PTTOOLS_ROOT:-}"
-            local mod="${root}/scripts/uninstall/uninstall.sh"
-            if [[ -f "$mod" ]]; then
+            local rel="scripts/uninstall/uninstall.sh"
+            local mod=""
+            if [[ -n "$root" && -f "${root}/${rel}" ]]; then
+                mod="${root}/${rel}"
                 bash "$mod" selective
             else
-                log_error "未找到 uninstall.sh"
+                mod="$(mktemp)"
+                if curl -fsSL --retry 3 "${GITHUB_RAW}/${rel}" -o "$mod"; then
+                    bash "$mod" selective
+                else
+                    log_error "无法下载 uninstall.sh"
+                fi
+                rm -f "$mod"
             fi
             ;;
         *) return ;;

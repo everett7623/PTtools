@@ -7,4 +7,4 @@ deps=
 tags=media
 type=docker
 dir=musictab
-desc=音乐标签
+desc=Beets 音乐标签管理

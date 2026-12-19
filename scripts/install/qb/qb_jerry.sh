@@ -32,19 +32,31 @@ install_qb_jerry_enhanced() {
         read -r -p "启用 BBRx? [y/N]: " enable_bbrx
     fi
 
-    local cmd="bash <(wget -qO- https://raw.githubusercontent.com/jerry048/Dedicated-Seedbox/main/Install.sh)"
-    cmd+=" -u \"$QB_USER\" -p \"$QB_PASS\" -c \"$cache_size\" -q 4.3.9 -l \"$libtorrent_ver\""
-    [[ "$install_autobrr" =~ ^[Yy]$ ]] && cmd+=" -b"
-    [[ "$install_autoremove" =~ ^[Yy]$ ]] && cmd+=" -r"
-    [[ "$enable_bbrx" =~ ^[Yy]$ ]] && cmd+=" -x"
+    local -a args=(-u "$QB_USER" -p "$QB_PASS" -c "$cache_size" -q 4.3.9 -l "$libtorrent_ver")
+    [[ "$install_autobrr" =~ ^[Yy]$ ]] && args+=(-b)
+    [[ "$install_autoremove" =~ ^[Yy]$ ]] && args+=(-r)
+    [[ "$enable_bbrx" =~ ^[Yy]$ ]] && args+=(-x)
 
-    log_safe "执行第三方脚本 jerry048 Dedicated-Seedbox (用户=$QB_USER)"
+    local tmp
+    tmp="$(mktemp)"
+    local url="https://raw.githubusercontent.com/jerry048/Dedicated-Seedbox/main/Install.sh"
+    log_safe "下载并执行第三方脚本 jerry048 Dedicated-Seedbox (用户=$QB_USER)"
+    if ! curl -fsSL --retry 3 "$url" -o "$tmp"; then
+        rm -f "$tmp"
+        log_error "下载第三方脚本失败: $url"
+        return 1
+    fi
+
     echo -e "${BLUE}即将执行社区脚本...${NC}"
-    if eval "$cmd"; then
+    local rc=0
+    bash "$tmp" "${args[@]}" || rc=$?
+    rm -f "$tmp"
+
+    if [[ $rc -eq 0 ]]; then
         registry_add "qbittorrent-jerry" "native" "/home/${QB_USER}" "" "jerry048-dedicated-seedbox"
         show_install_summary "jerry048 社区增强安装完成" "" "/home/${QB_USER}" "$QB_USER"
         return 0
     fi
-    log_error "第三方脚本执行失败"
+    log_error "第三方脚本执行失败 (exit=$rc)"
     return 1
 }

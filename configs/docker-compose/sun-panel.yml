@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   sun-panel:
     image: hslr/sun-panel:latest
@@ -18,5 +16,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

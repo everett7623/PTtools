@@ -1,21 +1,18 @@
 # 脚本名称: webmin.yml
 # 脚本描述: Webmin系统管理界面的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/webmin.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/webmin.yml
 # 使用方法: docker-compose -f webmin.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
 
-version: '3.8'
-
 services:
   webmin:
-    image: linuxserver/webmin:latest
+    image: netatalk/webmin:latest
     container_name: webmin
     restart: unless-stopped
     environment:
       - TZ=Asia/Shanghai
-      - PUID=__PUID__
-      - PGID=__PGID__
+      - ROOT_PASSWORD=__PT_PASS__
     volumes:
       - /opt/docker/webmin/config:/config
       - /:/rootfs:ro
@@ -27,5 +24,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

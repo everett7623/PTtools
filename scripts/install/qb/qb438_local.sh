@@ -154,11 +154,21 @@ install_qbittorrent() {
     tar xf qbittorrent-4.3.8.tar.gz
     cd qBittorrent-release-4.3.8
     
+    # 自动检测 Boost 库路径（兼容 Debian x86_64/arm64 与 CentOS/RHEL /usr/lib64）
+    local boost_libdir=""
+    local cand
+    for cand in "/usr/lib/$(uname -m)-linux-gnu" "/usr/lib/x86_64-linux-gnu" "/usr/lib/aarch64-linux-gnu" "/usr/lib64" "/usr/lib"; do
+        if [[ -d "$cand" ]] && ls "$cand"/libboost_system* &>/dev/null; then
+            boost_libdir="$cand"
+            break
+        fi
+    done
+
+    local -a cfg_args=(--disable-gui --enable-systemd)
+    [[ -n "$boost_libdir" ]] && cfg_args+=(--with-boost-libdir="$boost_libdir")
+
     # 配置编译选项
-    ./configure \
-        --disable-gui \
-        --enable-systemd \
-        --with-boost-libdir=/usr/lib/x86_64-linux-gnu
+    ./configure "${cfg_args[@]}"
     
     # 编译并安装
     make -j$(nproc)
@@ -300,23 +310,38 @@ force_set_download_path() {
         return 1
     fi
     
+    local cookie_file
+    cookie_file="$(mktemp)"
+    chmod 600 "$cookie_file"
+
     local login_response
-    login_response=$(curl -s -c /tmp/qb_cookies.txt \
-        -d "username=${QB_INSTALL_USER}&password=${QB_BOOTSTRAP_PASS}" \
+    login_response=$(curl -s -c "$cookie_file" \
+        --data-urlencode "username=${QB_INSTALL_USER}" \
+        --data-urlencode "password=${QB_BOOTSTRAP_PASS}" \
         "http://localhost:${QB_WEBUI_PORT}/api/v2/auth/login" 2>/dev/null)
-    
+
     if [[ "$login_response" == "Ok." ]]; then
         log_info "成功登录WebUI，正在设置下载路径与密码..."
-        
-        curl -s -b /tmp/qb_cookies.txt \
-            -d "json={\"save_path\":\"/opt/downloads\",\"temp_path_enabled\":true,\"temp_path\":\"/opt/downloads/incomplete\",\"web_ui_password\":\"${QB_INSTALL_PASS}\"}" \
+
+        local payload
+        if command -v python3 &>/dev/null; then
+            payload="$(QB_PASS_ENV="$QB_INSTALL_PASS" python3 -c 'import json,os; print(json.dumps({"save_path":"/opt/downloads","temp_path_enabled":True,"temp_path":"/opt/downloads/incomplete","web_ui_password":os.environ["QB_PASS_ENV"]}))')"
+        else
+            local esc_pass
+            esc_pass="$(printf '%s' "$QB_INSTALL_PASS" | sed 's/\\/\\\\/g; s/"/\\"/g')"
+            payload="{\"save_path\":\"/opt/downloads\",\"temp_path_enabled\":true,\"temp_path\":\"/opt/downloads/incomplete\",\"web_ui_password\":\"${esc_pass}\"}"
+        fi
+
+        curl -s -b "$cookie_file" \
+            --data-urlencode "json=${payload}" \
             "http://localhost:${QB_WEBUI_PORT}/api/v2/app/setPreferences" 2>/dev/null
-        
-        rm -f /tmp/qb_cookies.txt
-        
+
+        rm -f "$cookie_file"
+
         log_info "API配置完成"
         return 0
     else
+        rm -f "$cookie_file"
         log_warn "API登录失败（请手动用初始口令登录后修改密码）"
         return 1
     fi
@@ -431,15 +456,11 @@ main() {
     show_installation_result
     
     log_info "安装完成！"
-    log_info ""
     log_info "================================================================"
-    log_info "🔧 下载路径设置验证"
-    log_info "================================================================"
-    log_info "1. 打开 WebUI: http://$(curl -s ip.sb 2>/dev/null || echo 'your-ip'):8080"
-    log_info "2. 用户名: admin，密码: adminadmin"
-    log_info "3. 进入: 工具 → 选项 → 下载"
-    log_info "4. 检查 '默认保存路径' 是否为: /opt/downloads"
-    log_info "5. 如果不是，请手动修改为: /opt/downloads"
+    log_info "下载路径设置验证："
+    log_info "1. 打开 WebUI: http://${SERVER_IP:-your-ip}:${QB_WEBUI_PORT}"
+    log_info "2. 使用上方展示的用户名（${QB_INSTALL_USER}）与密码登录"
+    log_info "3. 进入: 工具 → 选项 → 下载，确认默认保存路径为 /opt/downloads"
     log_info "================================================================"
 }
 

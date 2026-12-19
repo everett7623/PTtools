@@ -4,10 +4,10 @@ alist|Alist|network|alist.yml|5244||popular,files|docker|alist|网盘列表
 allinone|AllInOne|media|allinone.yml|8899||media|docker|allinone|直播源聚合
 ani-rss|Ani-RSS|automation|ani-rss.yml|7789||anime|docker|ani-rss|番剧自动订阅
 aria2|Aria2|download|aria2.yml|6800||download|docker|aria2|多协议下载器
-audiobookshelf|Audiobookshelf|media|audiobookshelf.yml|6875||media|docker|audiobookshelf|有声书
-autobrr|Autobrr|automation|autobrr.yml|7337||pt|docker|autobrr|IRC 自动下载
+audiobookshelf|Audiobookshelf|media|audiobookshelf.yml|13378||media|docker|audiobookshelf|有声书
+autobrr|Autobrr|automation|autobrr.yml|7474||pt|docker|autobrr|IRC 自动下载
 bazarr|Bazarr|automation|bazarr.yml|6767|sonarr,radarr|arr|docker|bazarr|字幕自动下载
-byte-muse|Byte-Muse|pt|byte-muse.yml|8002||pt|docker|byte-muse|PT 工具
+byte-muse|Byte-Muse|pt|byte-muse.yml|8300||pt|docker|byte-muse|PT 工具
 calibre-web|Calibre-Web|media|calibre-web.yml|8083||media|docker|calibre-web|电子书
 chinesesubfinder|ChineseSubFinder|pt|chinesesubfinder.yml|19035||pt,sub|docker|chinesesubfinder|中文字幕
 clouddrive2|Clouddrive2|network|clouddrive2.yml|19798||files|docker|clouddrive2|网盘挂载
@@ -22,7 +22,7 @@ flexget|Flexget|automation|flexget.yml|5050||automation|docker|flexget|规则自
 frpc|Frpc|network|frpc.yml|N/A||network|docker|frpc|内网穿透客户端
 frps|Frps|network|frps.yml|7000||network|docker|frps|内网穿透服务端
 harvest|Harvest|automation|harvest.yml|8866||pt|docker|harvest|PT 辅助工具
-homepage|Homepage|network|homepage.yml|3001||popular,dashboard|docker|homepage|导航主页
+homepage|Homepage|network|homepage.yml|3004||popular,dashboard|docker|homepage|导航主页
 ikaros|Ikaros|pt|ikaros.yml|9999||pt,scrape|docker|ikaros|刮削小姐姐
 iyuuplus|IYUUPlus|automation|iyuuplus.yml|8780||popular,pt|docker|iyuuplus|辅种助手
 jackett|Jackett|automation|jackett.yml|9117||arr|docker|jackett|种子索引代理
@@ -33,10 +33,10 @@ lidarr|Lidarr|automation|lidarr.yml|8686||arr|docker|lidarr|音乐自动化
 lucky|Lucky|network|lucky.yml|16601||network|docker|lucky|网络工具箱
 mango|Mango|media|mango.yml|9001||media|docker|mango|漫画阅读
 memos|Memos|system|memos.yml|5230||notes|docker|memos|轻量笔记
-metatube|Metatube|pt|metatube.yml|8001||pt,scrape|docker|metatube|元数据刮削
+metatube|Metatube|pt|metatube.yml|8200||pt,scrape|docker|metatube|元数据刮削
 moviepilot|MoviePilot|automation|moviepilot.yml|3000|qbittorrent|popular,automation|docker|moviepilot|影视自动化
-musictab|MusicTab|media|musictab.yml|8338||media|docker|musictab|音乐标签
 music-tag|Music-Tag|media|music-tag.yml|8000||media|docker|music-tag|音乐标签
+musictab|MusicTab|media|musictab.yml|8338||media|docker|musictab|Beets 音乐标签管理
 nastools|NasTools|pt|nastools.yml|3003||pt,automation|docker|nastools|NAS 工具箱
 navidrome|Navidrome|media|navidrome.yml|4533||media,music|docker|navidrome|音乐流媒体
 netdata|Netdata|system|netdata.yml|19999||monitor|docker|netdata|系统监控
@@ -48,13 +48,13 @@ plex|Plex|media|plex.yml|32400||media|docker|plex|Plex 媒体服务
 prowlarr|Prowlarr|automation|prowlarr.yml|9696||arr,popular|docker|prowlarr|索引器管理
 qb438|qBittorrent 4.3.8 Classic|download||8080||classic,pt|native_qb_classic|qb_native_438|经典刷流编译版
 qb439|qBittorrent 4.3.9 Classic|download||8080||classic,pt|native_qb_classic|qb_native_439|经典刷流编译版
-qbittorrent|qBittorrent 4.6.7|download|qbittorrent-4.6.7.yml|8080||popular,official|docker|qbittorrent|官方发行 Docker 版
 qbittorrent-latest|qBittorrent Latest|download|qbittorrent-latest.yml|8090||popular,official|docker|qbittorrent-latest|linuxserver 最新版
+qbittorrent|qBittorrent 4.6.7|download|qbittorrent-4.6.7.yml|8080||popular,official|docker|qbittorrent|官方发行 Docker 版
 qiandao|Qiandao|system|qiandao.yml|8923||tools|docker|qiandao|自动签到
 quota|Quota|system|quota.yml|9181||system|docker|quota|配额监控
 radarr|Radarr|automation|radarr.yml|7878|prowlarr|arr|docker|radarr|电影自动化
 rclone|Rclone|network|rclone.yml|5572||cloud|docker|rclone|云存储同步
-reseedpuppy|ReseedPuppy|automation|reseedpuppy.yml|5000||pt|docker|reseedpuppy|辅种小狗
+reseedpuppy|ReseedPuppy|automation|reseedpuppy.yml|8095||pt|docker|reseedpuppy|辅种小狗
 sakura|Sakura Frp|network|sakura.yml|N/A||frp|docker|sakura|Sakura FRP 客户端
 sonarr|Sonarr|automation|sonarr.yml|8989|prowlarr|arr|docker|sonarr|剧集自动化
 sun-panel|Sun-Panel|network|sun-panel.yml|3002||dashboard|docker|sun-panel|美化导航

@@ -1,11 +1,9 @@
 # 脚本名称: watchtower.yml
 # 脚本描述: Watchtower Docker容器自动更新工具的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/watchtower.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/watchtower.yml
 # 使用方法: docker-compose -f watchtower.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   watchtower:
@@ -26,5 +24,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

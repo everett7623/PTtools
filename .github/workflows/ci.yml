@@ -1,0 +1,104 @@
+name: PTtools CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check LF line endings
+        run: |
+          bad=0
+          while IFS= read -r -d '' f; do
+            if grep -q $'\r' "$f"; then
+              echo "CRLF found: $f"
+              bad=1
+            fi
+          done < <(find . -path ./.git -prune -o -type f \( -name '*.sh' -o -name '*.yml' -o -name '*.yaml' -o -name '*.app' -o -name '*.stack' -o -name '*.tsv' \) -print0)
+          exit "$bad"
+
+      - name: Bash syntax check (bash -n)
+        run: |
+          while IFS= read -r -d '' f; do
+            bash -n "$f"
+          done < <(find . -path ./.git -prune -o -type f -name '*.sh' -print0)
+
+      - name: ShellCheck (error severity)
+        run: |
+          find . -path ./.git -prune -o -type f -name '*.sh' -print0 | xargs -0 shellcheck -S error
+
+      - name: Validate Catalog (non-root)
+        run: |
+          bash pttools.sh --validate-catalog
+
+      - name: Verify catalog index.tsv and stacks.tsv freshness
+        run: |
+          bash scripts/maintain/catalog_export.sh
+          git diff --exit-code catalog/index.tsv catalog/stacks.tsv
+
+      - name: Validate Docker Compose YAML syntax
+        run: |
+          python3 - << 'PY'
+          import glob, sys, yaml
+          errors = 0
+          for p in sorted(glob.glob('configs/docker-compose/*.yml')):
+              try:
+                  with open(p, 'r', encoding='utf-8') as fh:
+                      data = yaml.safe_load(fh)
+                  assert isinstance(data, dict) and 'services' in data, f'{p}: missing services'
+                  assert 'version' not in data, f'{p}: deprecated version key'
+              except Exception as e:
+                  print(f'ERR {p}: {e}', file=sys.stderr)
+                  errors += 1
+          sys.exit(1 if errors else 0)
+          PY
+
+      - name: Unit test patch_compose_paths
+        run: |
+          bash -c '
+            set -euo pipefail
+            export PTTOOLS_ROOT="$PWD"
+            export LOG_DIR="/tmp/pttools-ci-test"
+            export PTTOOLS_LOG_FILE="${LOG_DIR}/test.log"
+            export DOCKER_DIR="/srv/docker"
+            export DOWNLOADS_DIR="/srv/downloads"
+            export PUID=1001 PGID=1002 TZ=UTC
+            mkdir -p "$LOG_DIR"
+            source lib/common.sh
+            source lib/registry.sh
+            source scripts/install/docker/docker_install.sh
+
+            tmp="$(mktemp)"
+            cp configs/docker-compose/emby.yml "$tmp"
+            patch_compose_paths "$tmp" "emby"
+            grep -q "/srv/docker/emby/config:/config" "$tmp"
+            grep -q "/srv/docker/emby/media:/media" "$tmp"
+            grep -q "/srv/docker/radarr/movies:/movies" "$tmp"
+            grep -q "/srv/docker/sonarr/tv:/tv" "$tmp"
+            grep -q "UID=1001" "$tmp"
+            grep -q "GID=1002" "$tmp"
+            rm -f "$tmp"
+
+            tmp_p="$(mktemp)"
+            cp configs/docker-compose/bazarr.yml "$tmp_p"
+            patch_compose_paths "$tmp_p" "bazarr"
+            grep -q "PUID=1001" "$tmp_p"
+            grep -q "PGID=1002" "$tmp_p"
+            grep -q "/srv/docker/radarr/movies:/movies" "$tmp_p"
+            rm -f "$tmp_p"
+
+            tmp2="$(mktemp)"
+            cp configs/docker-compose/vaultwarden.yml "$tmp2"
+            patch_compose_paths "$tmp2" "vaultwarden" >/dev/null
+            grep -q "SIGNUPS_ALLOWED=false" "$tmp2"
+            ! grep -q "__PT_RPC_SECRET__" "$tmp2"
+            rm -f "$tmp2"
+            echo "patch_compose_paths unit tests passed"
+          '

@@ -122,7 +122,7 @@ catalog_browser_search() {
     local id n=0
     local -a hits=()
     for id in "${CAT_IDS[@]}"; do
-        if echo "${id} ${CAT_NAME[$id]} ${CAT_TAGS[$id]} ${CAT_DESC[$id]}" | grep -qi "$q"; then
+        if echo "${id} ${CAT_NAME[$id]} ${CAT_TAGS[$id]} ${CAT_DESC[$id]}" | grep -qiF -- "$q"; then
             n=$((n + 1))
             hits+=("$id")
             printf "  %2d. %-28s %s\n" "$n" "${CAT_NAME[$id]}" "${CAT_DESC[$id]}"

@@ -4,11 +4,11 @@
 port_is_listening() {
     local port="$1"
     if command -v ss &>/dev/null; then
-        ss -tuln 2>/dev/null | grep -qE ":${port}\\s"
+        ss -tuln 2>/dev/null | grep -qE ":${port}[[:space:]]"
         return $?
     fi
     if command -v netstat &>/dev/null; then
-        netstat -tuln 2>/dev/null | grep -qE ":${port}\\s"
+        netstat -tuln 2>/dev/null | grep -qE ":${port}[[:space:]]"
         return $?
     fi
     # Fallback: try bind via bash /dev/tcp is client-only; assume free
@@ -22,7 +22,7 @@ port_check_available() {
         log_warn "端口 ${port} 已被占用"
         # Show who
         if command -v ss &>/dev/null; then
-            ss -tulnp 2>/dev/null | grep -E ":${port}\\s" | head -3 || true
+            ss -tulnp 2>/dev/null | grep -E ":${port}[[:space:]]" | head -3 || true
         fi
         return 1
     fi

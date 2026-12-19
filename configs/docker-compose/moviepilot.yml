@@ -6,8 +6,6 @@
 # 作者: everettlabs
 # 更新时间: 2025-06-25
 
-version: '3.8'
-
 services:
   moviepilot:
     image: jxxghp/moviepilot-v2:latest

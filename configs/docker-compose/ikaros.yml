@@ -1,11 +1,9 @@
 # 脚本名称: ikaros.yml
 # 脚本描述: Ikaros刮削小姐姐媒体刮削工具的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/ikaros.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/ikaros.yml
 # 使用方法: docker-compose -f ikaros.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   ikaros:
@@ -28,5 +26,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

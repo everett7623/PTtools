@@ -281,6 +281,11 @@ setup_user_and_directories() {
     # 创建下载子目录
     mkdir -p "$INSTALL_DIR"/Downloads/{Movies,TV,Music,Software,Books,complete,incomplete}
     
+    # 创建统一下载目录
+    mkdir -p /opt/downloads/{complete,incomplete,watch}
+    chown -R "$SERVICE_USER":"$SERVICE_USER" /opt/downloads
+    chmod -R 775 /opt/downloads
+
     # 设置权限
     chown -R "$SERVICE_USER":"$SERVICE_USER" "$INSTALL_DIR"
     chmod -R 755 "$INSTALL_DIR"
@@ -302,9 +307,9 @@ FileLogger\\MaxSizeBytes=66560
 FileLogger\\Path=$INSTALL_DIR/.local/share/data/qBittorrent
 
 [BitTorrent]
-Session\\DefaultSavePath=$INSTALL_DIR/Downloads
+Session\\DefaultSavePath=/opt/downloads
 Session\\Port=$RANDOM_PORT
-Session\\TempPath=$INSTALL_DIR/Downloads/incomplete
+Session\\TempPath=/opt/downloads/incomplete
 Session\\TempPathEnabled=true
 Session\\AddExtensionToIncompleteFiles=true
 Session\\Preallocation=true
@@ -326,10 +331,10 @@ WebUI\\LocalHostAuth=false
 WebUI\\AuthSubnetWhitelistEnabled=false
 WebUI\\CSRFProtection=true
 WebUI\\ClickjackingProtection=true
-Downloads\\SavePath=$INSTALL_DIR/Downloads
-Downloads\\TempPath=$INSTALL_DIR/Downloads/incomplete
+Downloads\\SavePath=/opt/downloads
+Downloads\\TempPath=/opt/downloads/incomplete
 Downloads\\ScanDirs\\1\\enabled=true
-Downloads\\ScanDirs\\1\\path=$INSTALL_DIR/watch
+Downloads\\ScanDirs\\1\\path=/opt/downloads/watch
 Downloads\\ScanDirs\\size=1
 Downloads\\PreallocateAll=true
 Downloads\\UseIncompleteExtension=true
@@ -338,9 +343,9 @@ Connection\\PortRangeMax=$RANDOM_PORT
 Connection\\UPnP=false
 Connection\\GlobalDLLimitAlt=0
 Connection\\GlobalUPLimitAlt=0
-Bittorrent\\DHT=true
-Bittorrent\\PeX=true
-Bittorrent\\LSD=true
+Bittorrent\\DHT=false
+Bittorrent\\PeX=false
+Bittorrent\\LSD=false
 Bittorrent\\Encryption=1
 Queueing\\MaxActiveDownloads=5
 Queueing\\MaxActiveTorrents=10
@@ -351,7 +356,6 @@ EOF
     chmod 600 "$INSTALL_DIR/.config/qBittorrent/qBittorrent.conf"
     
     log_info "配置文件生成完成 (BT端口: $RANDOM_PORT, WebUI: ${QB_WEBUI_PORT})"
-    log_warn "首次可用 bootstrap 口令 adminadmin；请立刻在 WebUI 改为: ${QB_INSTALL_PASS}"
 }
 
 # 创建systemd服务文件
@@ -382,7 +386,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=false
-ReadWritePaths=$INSTALL_DIR
+ReadWritePaths=$INSTALL_DIR /opt/downloads
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true
@@ -406,16 +410,16 @@ configure_firewall() {
     
     # UFW (Ubuntu/Debian)
     if command -v ufw &> /dev/null; then
-        ufw allow 8080/tcp comment "qBittorrent WebUI"
-        ufw allow ${QB_PORT}/tcp comment "qBittorrent"
-        ufw allow ${QB_PORT}/udp comment "qBittorrent"
+        ufw allow "${QB_WEBUI_PORT}/tcp" comment "qBittorrent WebUI"
+        ufw allow "${QB_PORT}/tcp" comment "qBittorrent"
+        ufw allow "${QB_PORT}/udp" comment "qBittorrent"
     fi
-    
+
     # firewalld (CentOS/RHEL/Fedora)
     if command -v firewall-cmd &> /dev/null; then
-        firewall-cmd --permanent --add-port=8080/tcp
-        firewall-cmd --permanent --add-port=${QB_PORT}/tcp
-        firewall-cmd --permanent --add-port=${QB_PORT}/udp
+        firewall-cmd --permanent --add-port="${QB_WEBUI_PORT}/tcp"
+        firewall-cmd --permanent --add-port="${QB_PORT}/tcp"
+        firewall-cmd --permanent --add-port="${QB_PORT}/udp"
         firewall-cmd --reload
     fi
     
@@ -444,37 +448,75 @@ start_service() {
         log_error "查看服务日志: journalctl -u qbittorrent -f"
         exit 1
     fi
+
+    # 通过 WebUI API 将初始 bootstrap 口令更新为随机强密码
+    local attempt=1 max_attempts=15
+    while [[ $attempt -le $max_attempts ]]; do
+        if curl -s -f "http://localhost:${QB_WEBUI_PORT}" >/dev/null 2>&1; then
+            break
+        fi
+        sleep 2
+        attempt=$((attempt + 1))
+    done
+
+    local cookie_file
+    cookie_file="$(mktemp)"
+    chmod 600 "$cookie_file"
+    local login_resp
+    login_resp="$(curl -s -c "$cookie_file" \
+        --data-urlencode "username=${QB_INSTALL_USER}" \
+        --data-urlencode "password=adminadmin" \
+        "http://localhost:${QB_WEBUI_PORT}/api/v2/auth/login" 2>/dev/null || true)"
+    if [[ "$login_resp" == "Ok." ]]; then
+        local payload
+        if command -v python3 &>/dev/null; then
+            payload="$(QB_PASS_ENV="$QB_INSTALL_PASS" python3 -c 'import json,os; print(json.dumps({"save_path":"/opt/downloads","temp_path_enabled":True,"temp_path":"/opt/downloads/incomplete","web_ui_password":os.environ["QB_PASS_ENV"]}))')"
+        else
+            local esc_pass
+            esc_pass="$(printf '%s' "$QB_INSTALL_PASS" | sed 's/\\/\\\\/g; s/"/\\"/g')"
+            payload="{\"save_path\":\"/opt/downloads\",\"temp_path_enabled\":true,\"temp_path\":\"/opt/downloads/incomplete\",\"web_ui_password\":\"${esc_pass}\"}"
+        fi
+        curl -s -b "$cookie_file" \
+            --data-urlencode "json=${payload}" \
+            "http://localhost:${QB_WEBUI_PORT}/api/v2/app/setPreferences" >/dev/null 2>&1 || true
+        log_info "已通过 WebUI API 应用随机密码与下载路径"
+    else
+        log_warn "WebUI API 改密未成功，请手动登录（初始口令 adminadmin）后立即修改密码"
+    fi
+    rm -f "$cookie_file"
 }
 
-# 优化系统设置
+# 优化系统设置（幂等写入 drop-in 文件）
 optimize_system() {
     log_info "优化系统设置..."
-    
-    # 增加文件描述符限制
-    cat >> /etc/security/limits.conf << EOF
+
+    mkdir -p /etc/security/limits.d
+    cat > /etc/security/limits.d/99-qbittorrent.conf << EOF
 $SERVICE_USER soft nofile 51200
 $SERVICE_USER hard nofile 51200
 EOF
 
-    # 添加到 systemd 服务文件中
     mkdir -p /etc/systemd/system/qbittorrent.service.d
     cat > /etc/systemd/system/qbittorrent.service.d/override.conf << EOF
 [Service]
 LimitNOFILE=51200
 EOF
 
-    # 网络优化
-    cat >> /etc/sysctl.conf << EOF
+    mkdir -p /etc/sysctl.d
+    cat > /etc/sysctl.d/99-qbittorrent.conf << 'EOF'
 # qBittorrent 网络优化
 net.core.rmem_max = 67108864
 net.core.wmem_max = 67108864
 net.ipv4.tcp_rmem = 4096 87380 67108864
 net.ipv4.tcp_wmem = 4096 65536 67108864
-net.ipv4.tcp_congestion_control = bbr
 EOF
+    if sysctl -n net.ipv4.tcp_available_congestion_control 2>/dev/null | grep -qw bbr; then
+        echo "net.ipv4.tcp_congestion_control = bbr" >> /etc/sysctl.d/99-qbittorrent.conf
+    fi
 
-    sysctl -p
-    
+    sysctl -e -p /etc/sysctl.d/99-qbittorrent.conf || true
+    systemctl daemon-reload || true
+
     log_info "系统优化完成"
 }
 
@@ -521,7 +563,9 @@ main() {
     echo -e "${CYAN}╚══════════════════════════════════════════════════════════════╝${NC}"
     echo
     
-    read -p "按回车键开始安装，或按 Ctrl+C 取消..."
+    if [[ "${PTTOOLS_NONINTERACTIVE:-0}" != "1" && -t 0 ]]; then
+        read -r -p "按回车键开始安装，或按 Ctrl+C 取消..."
+    fi
     
     log_info "开始安装 qBittorrent $QB_VERSION..."
     

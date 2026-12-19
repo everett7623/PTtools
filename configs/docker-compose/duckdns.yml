@@ -1,11 +1,9 @@
 # 脚本名称: duckdns.yml
 # 脚本描述: DuckDNS动态DNS服务的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/duckdns.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/duckdns.yml
 # 使用方法: docker-compose -f duckdns.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   duckdns:
@@ -27,5 +25,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

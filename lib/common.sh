@@ -50,13 +50,14 @@ pt_resolve_root() {
 }
 
 log_message() {
-    mkdir -p "$LOG_DIR" &>/dev/null
+    mkdir -p "$LOG_DIR" &>/dev/null || return 0
+    [[ -d "$LOG_DIR" && -w "$LOG_DIR" ]] || return 0
     local timestamp
     timestamp="$(date +"%Y-%m-%d %H:%M:%S")"
     # Strip ANSI for cleaner log files
     local clean
     clean="$(echo -e "$1" | sed -r 's/\x1B\[[0-9;]*[mGK]//g')"
-    echo "[$timestamp] $clean" >> "$PTTOOLS_LOG_FILE"
+    echo "[$timestamp] $clean" >> "$PTTOOLS_LOG_FILE" 2>/dev/null || true
 }
 
 log_info()  { echo -e "${GREEN}[INFO]${NC} $1"; log_message "INFO: $1"; }

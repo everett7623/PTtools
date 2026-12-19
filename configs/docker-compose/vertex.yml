@@ -6,8 +6,6 @@
 # 作者: everettlabs
 # 更新时间: 2025-06-25
 
-version: '3.8'
-
 services:
   vertex:
     image: lswl/vertex:stable
@@ -24,4 +22,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
+    name: pttools

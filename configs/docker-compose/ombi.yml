@@ -1,11 +1,9 @@
 # 脚本名称: ombi.yml
 # 脚本描述: Ombi媒体请求管理工具的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/ombi.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/ombi.yml
 # 使用方法: docker-compose -f ombi.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   ombi:
@@ -25,5 +23,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

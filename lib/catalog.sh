@@ -1,10 +1,10 @@
 #!/bin/bash
 # Declarative app catalog engine — loads catalog/apps/*.app and catalog/stacks/*.stack
 
-declare -A CAT_NAME CAT_CATEGORY CAT_YML CAT_PORT CAT_DEPS CAT_TAGS CAT_DESC CAT_TYPE CAT_DIR
-declare -a CAT_IDS=()
-declare -A STACK_NAME STACK_APPS STACK_DESC
-declare -a STACK_IDS=()
+declare -gA CAT_NAME=() CAT_CATEGORY=() CAT_YML=() CAT_PORT=() CAT_DEPS=() CAT_TAGS=() CAT_DESC=() CAT_TYPE=() CAT_DIR=()
+declare -ga CAT_IDS=()
+declare -gA STACK_NAME=() STACK_APPS=() STACK_DESC=()
+declare -ga STACK_IDS=()
 
 catalog_root() {
     if [[ -n "${PTTOOLS_ROOT:-}" && -d "${PTTOOLS_ROOT}/catalog" ]]; then
@@ -24,10 +24,12 @@ catalog_load_app_file() {
 
     local line key val
     while IFS= read -r line || [[ -n "$line" ]]; do
+        line="${line%$'\r'}"
         [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
         key="${line%%=*}"
         val="${line#*=}"
-        key="$(echo "$key" | xargs)"
+        key="${key#"${key%%[![:space:]]*}"}"
+        key="${key%"${key##*[![:space:]]}"}"
         case "$key" in
             id) id="$val" ;;
             name) name="$val" ;;
@@ -61,10 +63,12 @@ catalog_load_stack_file() {
     name="$id"; apps=""; desc=""
     local line key val
     while IFS= read -r line || [[ -n "$line" ]]; do
+        line="${line%$'\r'}"
         [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
         key="${line%%=*}"
         val="${line#*=}"
-        key="$(echo "$key" | xargs)"
+        key="${key#"${key%%[![:space:]]*}"}"
+        key="${key%"${key##*[![:space:]]}"}"
         case "$key" in
             id) id="$val" ;;
             name) name="$val" ;;
@@ -199,6 +203,7 @@ catalog_validate() {
     local root
     root="$(catalog_root)"
     local yml
+    declare -A _yml_host_ports=()
     for id in "${CAT_IDS[@]}"; do
         [[ "${CAT_TYPE[$id]}" == "docker" ]] || continue
         yml="${CAT_YML[$id]}"
@@ -209,7 +214,40 @@ catalog_validate() {
             if [[ ! -f "$compose_path" ]]; then
                 echo "ERR $id: compose missing configs/docker-compose/${yml}"
                 errors=$((errors+1))
+                continue
             fi
+
+            # Cross-check declared port vs compose host ports (skip N/A or network_mode: host)
+            local decl_port="${CAT_PORT[$id]}"
+            local is_host_net=0
+            grep -qE '^[[:space:]]*network_mode:[[:space:]]*host' "$compose_path" && is_host_net=1
+            local host_ports
+            host_ports="$(awk '
+                /^[[:space:]]*ports:[[:space:]]*$/ { in_p=1; next }
+                in_p && /^[[:space:]]*-[[:space:]]*/ {
+                    s=$0; sub(/^[[:space:]]*-[[:space:]]*/, "", s); gsub(/["'\''[:space:]]/, "", s)
+                    if (s ~ /^[0-9]+:/) { split(s, a, ":"); print a[1] }
+                    next
+                }
+                in_p && /^[[:space:]]*[a-zA-Z_]+:/ { in_p=0 }
+            ' "$compose_path" | sort -u)"
+
+            if [[ "$decl_port" =~ ^[0-9]+$ && $is_host_net -eq 0 ]]; then
+                if ! echo "$host_ports" | grep -qx "$decl_port"; then
+                    echo "ERR $id: catalog port :${decl_port} does not match compose ${yml} host ports [$(echo "$host_ports" | tr '\n' ',' | sed 's/,$//')]"
+                    errors=$((errors + 1))
+                fi
+            fi
+
+            local hp
+            for hp in $host_ports; do
+                if [[ -n "${_yml_host_ports[$hp]:-}" && "${_yml_host_ports[$hp]}" != "$id" ]]; then
+                    echo "ERR compose host port collision :${hp} → ${_yml_host_ports[$hp]} AND ${id}"
+                    errors=$((errors + 1))
+                else
+                    _yml_host_ports[$hp]="$id"
+                fi
+            done
         fi
     done
 
@@ -217,7 +255,8 @@ catalog_validate() {
     for sid in "${STACK_IDS[@]}"; do
         IFS=',' read -ra _apps <<< "${STACK_APPS[$sid]}"
         for a in "${_apps[@]}"; do
-            a="$(echo "$a" | xargs)"
+            a="${a#"${a%%[![:space:]]*}"}"
+            a="${a%"${a##*[![:space:]]}"}"
             [[ -z "$a" ]] && continue
             if [[ -z "${CAT_NAME[$a]:-}" ]]; then
                 echo "ERR stack ${sid}: unknown app id '$a'"

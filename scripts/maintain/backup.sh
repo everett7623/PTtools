@@ -49,6 +49,10 @@ restore_pttools_list() {
     local choice
     read -r -p "选择备份编号 (0 取消): " choice
     [[ "$choice" == "0" || -z "$choice" ]] && return 1
+    if ! [[ "$choice" =~ ^[0-9]+$ ]] || (( choice < 1 || choice > ${#dirs[@]} )); then
+        log_error "无效选择: $choice"
+        return 1
+    fi
     local idx=$((choice - 1))
     local src="${dirs[$idx]}"
     [[ -d "$src" ]] || { log_error "无效选择"; return 1; }

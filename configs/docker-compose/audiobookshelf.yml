@@ -1,11 +1,9 @@
 # 脚本名称: audiobookshelf.yml
 # 脚本描述: AudioBookShelf有声书管理工具的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/audiobookshelf.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/audiobookshelf.yml
 # 使用方法: docker-compose -f audiobookshelf.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   audiobookshelf:
@@ -28,5 +26,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

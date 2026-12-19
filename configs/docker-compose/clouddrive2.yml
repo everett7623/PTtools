@@ -1,11 +1,9 @@
 # 脚本名称: clouddrive2.yml
 # 脚本描述: CloudDrive2云盘挂载工具的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/clouddrive2.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/clouddrive2.yml
 # 使用方法: docker-compose -f clouddrive2.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   clouddrive2:
@@ -31,5 +29,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

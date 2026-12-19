@@ -18,7 +18,7 @@ NC='\033[0m'
 # 全局变量
 QB_CONFIG_DIR="/home/qbittorrent/.config/qBittorrent"
 QB_DATA_DIR="/home/qbittorrent/.local/share/data/qBittorrent"
-DOWNLOAD_DIR="/home/qbittorrent/Downloads"
+DOWNLOAD_DIR="${DOWNLOADS_DIR:-/opt/downloads}"
 
 # 日志函数
 log_info() {
@@ -79,14 +79,33 @@ backup_config() {
     fi
 }
 
-# 生成PTBoost优化配置
+# 生成PTBoost优化配置（保留原有用户名、密码哈希、端口与下载路径）
 generate_ptboost_config() {
     log_info "生成PTBoost性能优化配置..."
-    
-    # 获取服务器IP和随机端口
-    SERVER_IP=$(curl -s ip.sb 2>/dev/null || curl -s ipinfo.io/ip 2>/dev/null || echo "127.0.0.1")
-    RANDOM_PORT=$((RANDOM % 55000 + 10000))
-    
+
+    local conf_file="$QB_CONFIG_DIR/qBittorrent.conf"
+    local EXISTING_USER="" EXISTING_PASS="" EXISTING_WEB_PORT="" EXISTING_BT_PORT="" EXISTING_SAVE_PATH=""
+    if [[ -f "$conf_file" ]]; then
+        EXISTING_USER="$(grep -m1 '^WebUI\\Username=' "$conf_file" | cut -d'=' -f2- || true)"
+        EXISTING_PASS="$(grep -m1 '^WebUI\\Password_PBKDF2=' "$conf_file" | cut -d'=' -f2- || true)"
+        EXISTING_WEB_PORT="$(grep -m1 '^WebUI\\Port=' "$conf_file" | cut -d'=' -f2- || true)"
+        EXISTING_BT_PORT="$(grep -m1 '^Session\\Port=' "$conf_file" | cut -d'=' -f2- || true)"
+        EXISTING_SAVE_PATH="$(grep -m1 '^Downloads\\SavePath=' "$conf_file" | cut -d'=' -f2- || true)"
+        [[ -z "$EXISTING_SAVE_PATH" ]] && EXISTING_SAVE_PATH="$(grep -m1 '^Session\\DefaultSavePath=' "$conf_file" | cut -d'=' -f2- || true)"
+    fi
+
+    EXISTING_USER="${EXISTING_USER:-admin}"
+    EXISTING_WEB_PORT="${EXISTING_WEB_PORT:-8080}"
+    EXISTING_BT_PORT="${EXISTING_BT_PORT:-$((RANDOM % 55000 + 10000))}"
+    DOWNLOAD_DIR="${EXISTING_SAVE_PATH:-$DOWNLOAD_DIR}"
+    RANDOM_PORT="$EXISTING_BT_PORT"
+    if [[ -z "$EXISTING_PASS" ]]; then
+        EXISTING_PASS='"@ByteArray(ARQ77eY1NUZaQsuDHbIMCA==:0WMRkYTUWVT9wVvdDtHAjU9b3b7uB8NR1Gur2hmQCvCDpm39Q+PsJRJPaCU51dEiz+dTzh8qbPsL8WkFljQYFQ==)"'
+        log_warn "未检测到已有 WebUI 密码哈希，将使用初始口令（请立即登录 WebUI 修改）"
+    else
+        log_info "已保留原有 WebUI 凭据与端口 (${EXISTING_USER} @ :${EXISTING_WEB_PORT}, BT :${RANDOM_PORT})"
+    fi
+
     # 检测可用内存并设置缓存
     TOTAL_MEM=$(free -m | awk 'NR==2{printf "%.0f", $2}')
     if [ "$TOTAL_MEM" -ge 8192 ]; then
@@ -159,9 +178,9 @@ Session\\SlowTorrentsInactivityTimer=60
 Session\\OutgoingPortsMin=1024
 Session\\OutgoingPortsMax=65535
 Session\\UPnP=false
-Session\\PeXEnabled=true
-Session\\LSDEnabled=true
-Session\\DHTEnabled=true
+Session\\PeXEnabled=false
+Session\\LSDEnabled=false
+Session\\DHTEnabled=false
 Session\\AnonymousModeEnabled=false
 Session\\Encryption=1
 Session\\ForceProxy=false
@@ -247,16 +266,16 @@ Advanced\\SaveResumeDataInterval=60
 Advanced\\SendRedundantRequests=true
 Advanced\\StopTrackerTimeout=5
 Bittorrent\\AddTrackers=false
-Bittorrent\\DHT=true
+Bittorrent\\DHT=false
 Bittorrent\\Encryption=1
-Bittorrent\\LSD=true
+Bittorrent\\LSD=false
 Bittorrent\\MaxConnections=$CONNECTION_LIMIT
 Bittorrent\\MaxConnectionsPerTorrent=100
 Bittorrent\\MaxRatio=0
 Bittorrent\\MaxRatioAction=0
 Bittorrent\\MaxUploads=50
 Bittorrent\\MaxUploadsPerTorrent=10
-Bittorrent\\PeX=true
+Bittorrent\\PeX=false
 Bittorrent\\Port=$RANDOM_PORT
 Bittorrent\\SameTorrentThrottling=false
 Connection\\GlobalDLLimitAlt=0
@@ -328,25 +347,25 @@ WebUI\\AlternativeUIEnabled=false
 WebUI\\AuthSubnetWhitelist=
 WebUI\\AuthSubnetWhitelistEnabled=false
 WebUI\\BanDuration=3600
-WebUI\\CSRFProtection=false
-WebUI\\ClickjackingProtection=false
+WebUI\\CSRFProtection=true
+WebUI\\ClickjackingProtection=true
 WebUI\\CustomHTTPHeaders=
 WebUI\\CustomHTTPHeadersEnabled=false
 WebUI\\HTTPS\\CertificatePath=
 WebUI\\HTTPS\\Enabled=false
 WebUI\\HTTPS\\KeyPath=
-WebUI\\HostHeaderValidation=false
+WebUI\\HostHeaderValidation=true
 WebUI\\LocalHostAuth=false
 WebUI\\MaxAuthenticationFailureCount=5
-WebUI\\Port=8080
+WebUI\\Port=${EXISTING_WEB_PORT}
 WebUI\\RootFolder=
 WebUI\\SecureCookie=true
 WebUI\\ServerDomains=*
 WebUI\\SessionTimeout=3600
 WebUI\\TrustedReverseProxiesList=
 WebUI\\UseUPnP=false
-WebUI\\Username=admin
-WebUI\\Password_PBKDF2="@ByteArray(ARQ77eY1NUZaQsuDHbIMCA==:0WMRkYTUWVT9wVvdDtHAjU9b3b7uB8NR1Gur2hmQCvCDpm39Q+PsJRJPaCU51dEiz+dTzh8qbPsL8WkFljQYFQ==)"
+WebUI\\Username=${EXISTING_USER}
+WebUI\\Password_PBKDF2=${EXISTING_PASS}
 EOF
 
     # 设置配置文件权限
@@ -632,9 +651,9 @@ EOF
 apply_advanced_network_optimization() {
     log_info "应用高级网络优化..."
     
-    # 增强型网络参数
-    cat >> /etc/sysctl.d/99-pttools-optimization.conf << EOF
-
+    # 增强型网络参数（幂等覆写）
+    mkdir -p /etc/sysctl.d
+    cat > /etc/sysctl.d/99-pttools-optimization.conf << 'EOF'
 # PTBoost高级网络优化
 net.core.somaxconn = 65535
 net.core.netdev_budget = 600
@@ -646,14 +665,12 @@ net.ipv4.tcp_syn_retries = 2
 net.ipv4.tcp_timestamps = 1
 net.ipv4.tcp_window_scaling = 1
 net.ipv4.tcp_sack = 1
-net.ipv4.tcp_fack = 1
 net.ipv4.tcp_dsack = 1
-net.ipv4.tcp_low_latency = 1
 net.ipv4.tcp_adv_win_scale = 1
 net.ipv4.tcp_moderate_rcvbuf = 1
 EOF
 
-    sysctl -p /etc/sysctl.d/99-pttools-optimization.conf
+    sysctl -e -p /etc/sysctl.d/99-pttools-optimization.conf || true
 }
 
 # 创建性能调优脚本
@@ -680,11 +697,11 @@ echo "总内存: ${TOTAL_MEM}MB"
 echo "可用内存: ${AVAILABLE_MEM}MB"
 echo "负载均值: $LOAD_AVG"
 
-# 根据负载调整连接数
-if (( $(echo "$LOAD_AVG > 2.0" | bc -l) )); then
+# 根据负载调整连接数（使用 awk 避免依赖 bc）
+if awk -v l="$LOAD_AVG" 'BEGIN { exit !(l > 2.0) }'; then
     MAX_CONNECTIONS=300
     echo "高负载模式: 降低连接数到 $MAX_CONNECTIONS"
-elif (( $(echo "$LOAD_AVG > 1.0" | bc -l) )); then
+elif awk -v l="$LOAD_AVG" 'BEGIN { exit !(l > 1.0) }'; then
     MAX_CONNECTIONS=500
     echo "中等负载模式: 设置连接数为 $MAX_CONNECTIONS"
 else
@@ -724,18 +741,12 @@ EOF
 setup_cron_jobs() {
     log_info "设置定时维护任务..."
     
-    # 创建cron任务
-    cat > /etc/cron.d/ptboost-maintenance << EOF
+    # 创建cron任务（仅做日志轮转；避免定时重启中断做种，如需调优请手动执行 ptboost-tune）
+    cat > /etc/cron.d/ptboost-maintenance << 'EOF'
 # PTBoost维护任务
 
-# 每小时进行性能调优
-0 * * * * root /usr/local/bin/ptboost-tune >/dev/null 2>&1
-
-# 每天凌晨2点清理日志
+# 每天凌晨2点清理7天前的日志
 0 2 * * * root find /home/qbittorrent/.local/share/data/qBittorrent/logs -name "*.log" -mtime +7 -delete >/dev/null 2>&1
-
-# 每周重启qBittorrent服务
-0 3 * * 0 root systemctl restart qbittorrent >/dev/null 2>&1
 EOF
 
     chmod 644 /etc/cron.d/ptboost-maintenance
@@ -760,7 +771,9 @@ main() {
     echo -e "  🤖 智能调优脚本"
     echo -e "  ⏰ 自动维护任务"
     echo
-    read -p "按回车键开始PTBoost优化..."
+    if [[ "${PTTOOLS_NONINTERACTIVE:-0}" != "1" && -t 0 ]]; then
+        read -r -p "按回车键开始PTBoost优化..."
+    fi
     
     # 执行优化步骤
     check_qbittorrent

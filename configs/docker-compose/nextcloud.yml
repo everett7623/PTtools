@@ -1,11 +1,9 @@
 # 脚本名称: nextcloud.yml
 # 脚本描述: NextCloud私有云存储的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/nextcloud.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/nextcloud.yml
 # 使用方法: docker-compose -f nextcloud.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   nextcloud-db:
@@ -46,5 +44,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

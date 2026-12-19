@@ -1,11 +1,9 @@
 # 脚本名称: radarr.yml
 # 脚本描述: Radarr电影自动化管理工具的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/radarr.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/radarr.yml
 # 使用方法: docker-compose -f radarr.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
-
-version: '3.8'
 
 services:
   radarr:
@@ -27,5 +25,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools

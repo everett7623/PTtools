@@ -1,15 +1,13 @@
 # 脚本名称: memos.yml
 # 脚本描述: Memos自建笔记服务的Docker Compose配置
-# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/config/docker-compose/memos.yml
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/memos.yml
 # 使用方法: docker-compose -f memos.yml up -d
 # 作者: everettlabs
 # 更新时间: 2025-06-29
 
-version: '3.8'
-
 services:
   memos:
-    image: neosmemo/memos:latest
+    image: neosmemo/memos:stable
     container_name: memos
     restart: unless-stopped
     environment:
@@ -25,5 +23,5 @@ services:
 
 networks:
   pttools:
-    driver: bridge
+    external: true
     name: pttools
