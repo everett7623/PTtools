@@ -2,7 +2,7 @@
 # PTtools common library — colors, logging, checks, helpers
 # shellcheck disable=SC2034
 
-: "${PTTOOLS_VERSION:=v3.1.0}"
+: "${PTTOOLS_VERSION:=v3.1.1}"
 : "${DOCKER_DIR:=/opt/docker}"
 : "${DOWNLOADS_DIR:=/opt/downloads}"
 : "${LOG_DIR:=/opt/logs/pttools}"
@@ -202,8 +202,12 @@ TZ=${TZ}
 EOF
         chmod 600 "$PTTOOLS_CONFIG"
     else
+        # Preserve running script version so an older config.env never downgrades PTTOOLS_VERSION
+        local _running_ver="${PTTOOLS_VERSION}"
         # shellcheck disable=SC1090
         source "$PTTOOLS_CONFIG"
+        PTTOOLS_VERSION="${_running_ver}"
+        export PTTOOLS_VERSION
     fi
 }
 

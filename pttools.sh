@@ -8,7 +8,7 @@
 
 set -o pipefail
 
-PTTOOLS_VERSION="v3.1.0"
+PTTOOLS_VERSION="v3.1.1"
 GITHUB_RAW="${GITHUB_RAW:-https://raw.githubusercontent.com/everett7623/PTtools/main}"
 
 _pttools_bootstrap_root() {
@@ -17,7 +17,13 @@ _pttools_bootstrap_root() {
         echo ""
         return
     fi
-    cd "$(dirname "$src")" && pwd
+    local dir
+    dir="$(cd "$(dirname "$src")" 2>/dev/null && pwd)"
+    if [[ -n "$dir" && -f "${dir}/lib/common.sh" ]]; then
+        echo "$dir"
+    else
+        echo ""
+    fi
 }
 
 PTTOOLS_ROOT="$(_pttools_bootstrap_root)"
@@ -34,9 +40,9 @@ pt_source() {
     tmp="$(mktemp)"
     local ok=0
     if command -v curl &>/dev/null; then
-        curl -fsSL --retry 3 "${GITHUB_RAW}/${rel}" -o "$tmp" && ok=1
+        curl -fsSL -H 'Cache-Control: no-cache' --retry 3 "${GITHUB_RAW}/${rel}" -o "$tmp" && ok=1
     elif command -v wget &>/dev/null; then
-        wget -qO "$tmp" "${GITHUB_RAW}/${rel}" && ok=1
+        wget --no-cache -qO "$tmp" "${GITHUB_RAW}/${rel}" && ok=1
     fi
     if [[ $ok -eq 1 && -s "$tmp" ]]; then
         # shellcheck disable=SC1090

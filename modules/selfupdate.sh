@@ -3,7 +3,7 @@
 
 selfupdate_check() {
     local remote_ver
-    remote_ver="$(curl -fsSL --connect-timeout 8 "${GITHUB_RAW}/VERSION" 2>/dev/null | tr -d '\r' | head -1)"
+    remote_ver="$(curl -fsSL -H 'Cache-Control: no-cache' --connect-timeout 8 "${GITHUB_RAW}/VERSION?t=$(date +%s)" 2>/dev/null | tr -d '\r' | head -1)"
     if [[ -z "$remote_ver" ]]; then
         log_warn "无法获取远程版本"
         return 1
@@ -33,11 +33,24 @@ selfupdate_run() {
             log_error "git pull 失败"
             return 1
         }
-        log_info "更新完成，请重新运行 pttools.sh"
+        log_info "更新完成！"
+        if [[ "${PTTOOLS_NONINTERACTIVE:-0}" != "1" && -t 0 && -f "${PTTOOLS_ROOT}/pttools.sh" ]]; then
+            log_info "正在重载新版本 PTtools..."
+            exec bash "${PTTOOLS_ROOT}/pttools.sh"
+        fi
+        log_info "请重新运行 pttools.sh 以启用新版本"
         return 0
     fi
 
-    echo -e "  管道/非 git 模式：请重新执行一键命令获取最新入口脚本："
-    echo -e "  ${WHITE}bash <(wget -qO- ${GITHUB_RAW}/pttools.sh)${NC}"
-    echo -e "  模块会在下次运行时按需从 raw 拉取。"
+    echo -e "  检测到非 git / 一键管道模式"
+    if [[ "${PTTOOLS_NONINTERACTIVE:-0}" != "1" && -t 0 ]]; then
+        if confirm_yes "立即拉取并切换到最新版本?"; then
+            local url="${GITHUB_RAW}/pttools.sh?t=$(date +%s)"
+            log_info "正在启动新版本 PTtools..."
+            exec bash <(curl -fsSL -H 'Cache-Control: no-cache' "$url")
+        fi
+    fi
+
+    echo -e "  也可手动执行一键命令获取最新入口脚本："
+    echo -e "  ${WHITE}bash <(wget -qO- \"${GITHUB_RAW}/pttools.sh?t=\$(date +%s)\")${NC}"
 }

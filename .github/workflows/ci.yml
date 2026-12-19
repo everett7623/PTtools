@@ -100,5 +100,21 @@ jobs:
             grep -q "SIGNUPS_ALLOWED=false" "$tmp2"
             ! grep -q "__PT_RPC_SECRET__" "$tmp2"
             rm -f "$tmp2"
-            echo "patch_compose_paths unit tests passed"
+
+            # Regression: old config.env must not downgrade PTTOOLS_VERSION
+            source lib/ui.sh
+            tmp_etc="$(mktemp -d)"
+            export PTTOOLS_ETC="$tmp_etc"
+            export PTTOOLS_CONFIG="${tmp_etc}/config.env"
+            export PTTOOLS_INSTALLED="${tmp_etc}/installed.list"
+            export PTTOOLS_BACKUP_ROOT="${tmp_etc}/backups"
+            printf 'PTTOOLS_VERSION=v3.0.2\nDOCKER_DIR=/opt/docker\n' > "$PTTOOLS_CONFIG"
+            PTTOOLS_VERSION="v3.1.1"
+            ensure_config_env
+            [[ "$PTTOOLS_VERSION" == "v3.1.1" ]]
+            # Regression: empty installed.list must not print duplicate 0 newline
+            strip_lines="$(ui_status_strip | wc -l | tr -d ' ')"
+            [[ "$strip_lines" == "1" ]]
+            rm -rf "$tmp_etc"
+            echo "patch_compose_paths & regression unit tests passed"
           '

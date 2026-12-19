@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.1.1 — 2026-12-19
+
+- 修复更新后版本号跳回旧版本的问题：`ensure_config_env()` 不再用旧 `/etc/pttools/config.env` 里的 `PTTOOLS_VERSION` 覆盖当前运行脚本版本
+- 修复 `selfupdate_run` 更新完成后未重载新进程的问题（git 模式自动 `exec` 重载、管道模式自动拉取最新版本并绕过 GitHub Raw 缓存）
+- 修复状态栏在 `installed.list` 为空时 `grep -c` 多输出一行 `0` 的显示异常
+- `_pttools_bootstrap_root` 校验 `lib/common.sh` 存在性，避免独立单文件脚本误判仓库根目录；CI 补充版本保活与状态栏单行回归测试
+
 ## v3.1.0 — 2026-12-19
 
 ### 目录扩充（68 → 86 个应用，镜像全部实时核验、零端口冲突）

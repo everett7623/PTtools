@@ -48,8 +48,10 @@ ui_status_strip() {
         load_s="$(awk '{print $1}' /proc/loadavg)"
     fi
     local installed=0
-    [[ -f "${PTTOOLS_INSTALLED:-/etc/pttools/installed.list}" ]] && \
-        installed="$(grep -c '|' "${PTTOOLS_INSTALLED}" 2>/dev/null || echo 0)"
+    if [[ -f "${PTTOOLS_INSTALLED:-/etc/pttools/installed.list}" ]]; then
+        installed="$(grep -c '|' "${PTTOOLS_INSTALLED}" 2>/dev/null || true)"
+        installed="${installed:-0}"
+    fi
 
     echo -e "${GRAY}· Docker:${NC} ${docker_s}  ${GRAY}· Compose:${NC} ${compose_s}  ${GRAY}· 磁盘:${NC} ${disk_s}  ${GRAY}· 负载:${NC} ${load_s}  ${GRAY}· 已登记:${NC} ${installed}"
 }
