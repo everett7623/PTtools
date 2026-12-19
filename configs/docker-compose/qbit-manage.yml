@@ -1,0 +1,34 @@
+# 脚本名称: qbit-manage.yml
+# 脚本描述: qbit_manage qBittorrent自动化标签/清理/H&R管家的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/qbit-manage.yml
+# 使用方法: docker compose -f qbit-manage.yml up -d
+# 作者: everettlabs
+
+services:
+  qbit-manage:
+    image: ghcr.io/stuffanthings/qbit_manage:latest
+    container_name: qbit-manage
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - QBT_RUN=false
+      - QBT_SCHEDULE=30
+      - QBT_CONFIG=config.yml
+      - QBT_LOGFILE=activity.log
+      - QBT_CROSS_SEED=false
+      - QBT_RECHECK=false
+      - QBT_CAT_UPDATE=true
+      - QBT_TAG_UPDATE=true
+      - QBT_REM_UNREGISTERED=false
+      - QBT_REM_ORPHANED=false
+    volumes:
+      - /opt/docker/qbit-manage/config:/config
+      - /opt/downloads:/downloads
+      - /opt/docker/qbittorrent/config/qBittorrent/BT_backup:/qb_backup:ro
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

@@ -1,0 +1,26 @@
+# 脚本名称: autosymlink.yml
+# 脚本描述: AutoSymlink 网盘软链与STRM同步工具的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/autosymlink.yml
+# 使用方法: docker compose -f autosymlink.yml up -d
+# 作者: everettlabs
+
+services:
+  autosymlink:
+    image: shenxianmq/auto_symlink:latest
+    container_name: autosymlink
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - /opt/docker/autosymlink/config:/app/config
+      - /opt/docker/autosymlink/media:/media
+      - /opt/downloads:/downloads
+    ports:
+      - "8094:8095"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

@@ -1,0 +1,30 @@
+# 脚本名称: amane.yml
+# 脚本描述: Amane AI私人影库与多源视频元数据刮削的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/amane.yml
+# 使用方法: docker compose -f amane.yml up -d
+# 作者: everettlabs
+
+services:
+  amane:
+    image: ghcr.io/sqzw-x/amane:latest
+    container_name: amane
+    restart: unless-stopped
+    user: "__PUID__:__PGID__"
+    environment:
+      - TZ=Asia/Shanghai
+      - AMANE_DATA_DIR=/data
+      - AMANE_SAFE_DIRS=/media,/downloads
+      - AMANE_SUPERVISED=1
+    volumes:
+      - /opt/docker/amane/data:/data
+      - /opt/docker/amane/media:/media
+      - /opt/downloads:/downloads
+    ports:
+      - "8005:8000"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

@@ -2,11 +2,15 @@
 airsonic|Airsonic|media|airsonic.yml|4040||media|docker|airsonic|音乐服务器
 alist|Alist|network|alist.yml|5244||popular,files|docker|alist|网盘列表
 allinone|AllInOne|media|allinone.yml|8899||media|docker|allinone|直播源聚合
+amane|Amane|pt|amane.yml|8005||pt,scrape,ai|docker|amane|AI 私人影库与多源视频元数据刮削
 ani-rss|Ani-RSS|automation|ani-rss.yml|7789||anime|docker|ani-rss|番剧自动订阅
 aria2|Aria2|download|aria2.yml|6800||download|docker|aria2|多协议下载器
 audiobookshelf|Audiobookshelf|media|audiobookshelf.yml|13378||media|docker|audiobookshelf|有声书
 autobrr|Autobrr|automation|autobrr.yml|7474||pt|docker|autobrr|IRC 自动下载
+autoremove-torrents|Autoremove-Torrents|automation|autoremove-torrents.yml|N/A|qbittorrent|pt,automation|docker|autoremove-torrents|多策略自动删种与空间保护
+autosymlink|AutoSymlink|pt|autosymlink.yml|8094||pt,strm,media|docker|autosymlink|网盘软链与 STRM 自动同步工具
 bazarr|Bazarr|automation|bazarr.yml|6767|sonarr,radarr|arr|docker|bazarr|字幕自动下载
+byparr|Byparr|network|byparr.yml|8192||pt,proxy,arr|docker|byparr|FlareSolverr 轻量替代过盾服务
 byte-muse|Byte-Muse|pt|byte-muse.yml|8300||pt|docker|byte-muse|PT 工具
 calibre-web|Calibre-Web|media|calibre-web.yml|8083||media|docker|calibre-web|电子书
 chinesesubfinder|ChineseSubFinder|pt|chinesesubfinder.yml|19035||pt,sub|docker|chinesesubfinder|中文字幕
@@ -17,7 +21,9 @@ cross-seed|Cross-Seed|automation|cross-seed.yml|2468||pt|docker|cross-seed|跨�
 dockercopilot|Docker Copilot|system|dockercopilot.yml|8898||system|docker|dockercopilot|Docker 管理面板
 duckdns|DuckDNS|network|duckdns.yml|N/A||dns|docker|duckdns|动态 DNS
 emby|Emby|media|emby.yml|8096||popular,media|docker|emby|媒体服务器
+embykeeper|EmbyKeeper|pt|embykeeper.yml|N/A||pt,checkin|docker|embykeeper|Emby 公益服保活与 PT 站自动签到
 filebrowser|Filebrowser|network|filebrowser.yml|8082||popular,files|docker|filebrowser|网页文件管理
+flaresolverr|FlareSolverr|network|flaresolverr.yml|8191||pt,proxy,popular,arr|docker|flaresolverr|代理绕过 Cloudflare 5 秒盾
 flexget|Flexget|automation|flexget.yml|5050||automation|docker|flexget|规则自动化
 frpc|Frpc|network|frpc.yml|N/A||network|docker|frpc|内网穿透客户端
 frps|Frps|network|frps.yml|7000||network|docker|frps|内网穿透服务端
@@ -32,6 +38,7 @@ librespeed|LibreSpeed|network|librespeed.yml|8766||network|docker|librespeed|测
 lidarr|Lidarr|automation|lidarr.yml|8686||arr|docker|lidarr|音乐自动化
 lucky|Lucky|network|lucky.yml|16601||network|docker|lucky|网络工具箱
 mango|Mango|media|mango.yml|9001||media|docker|mango|漫画阅读
+mdcng|MDC-NG|pt|mdcng.yml|9208||pt,scrape|docker|mdcng|新一代媒体数据刮削工具
 memos|Memos|system|memos.yml|5230||notes|docker|memos|轻量笔记
 metatube|Metatube|pt|metatube.yml|8200||pt,scrape|docker|metatube|元数据刮削
 moviepilot|MoviePilot|automation|moviepilot.yml|3000|qbittorrent|popular,automation|docker|moviepilot|影视自动化
@@ -43,23 +50,34 @@ netdata|Netdata|system|netdata.yml|19999||monitor|docker|netdata|系统监控
 nextcloud|Nextcloud|network|nextcloud.yml|8888||cloud,files|docker|nextcloud|私有云盘
 npm|Nginx Proxy Manager|network|npm.yml|81||proxy|docker|npm|反向代理面板
 ombi|Ombi|media|ombi.yml|3579||media|docker|ombi|媒体请求
+openlist|OpenList|network|openlist.yml|5245||popular,files,cloud|docker|openlist|Alist 开源社区分支多网盘列表
 organizr|Organizr|system|organizr.yml|9983||dashboard|docker|organizr|服务导航页
 plex|Plex|media|plex.yml|32400||media|docker|plex|Plex 媒体服务
 prowlarr|Prowlarr|automation|prowlarr.yml|9696||arr,popular|docker|prowlarr|索引器管理
+pt-nexus|PT-Nexus (PTN)|pt|pt-nexus.yml|5274||pt,ptn,popular|docker|pt-nexus|PT 聚合管理与一站式转种工具
+pt-tools|PT-Tools|pt|pt-tools.yml|8086||pt,popular,automation|docker|pt-tools|单容器 PT 订阅/刷流/辅种/签到/AI 助手
+ptbrush|PTBrush|pt|ptbrush.yml|8098|qbittorrent|pt,popular,brush|docker|ptbrush|qBittorrent 全自动刷流与监控面板
 qb438|qBittorrent 4.3.8 Classic|download||8080||classic,pt|native_qb_classic|qb_native_438|经典刷流编译版
 qb439|qBittorrent 4.3.9 Classic|download||8080||classic,pt|native_qb_classic|qb_native_439|经典刷流编译版
+qbit-manage|qbit_manage|automation|qbit-manage.yml|N/A|qbittorrent|pt,automation|docker|qbit-manage|qBittorrent 自动化标签/清理/H&R 管家
 qbittorrent-latest|qBittorrent Latest|download|qbittorrent-latest.yml|8090||popular,official|docker|qbittorrent-latest|linuxserver 最新版
 qbittorrent|qBittorrent 4.6.7|download|qbittorrent-4.6.7.yml|8080||popular,official|docker|qbittorrent|官方发行 Docker 版
 qiandao|Qiandao|system|qiandao.yml|8923||tools|docker|qiandao|自动签到
+qui|Qui|download|qui.yml|7476|qbittorrent|pt,download,popular|docker|qui|多实例 qBittorrent 现代 WebUI 面板
 quota|Quota|system|quota.yml|9181||system|docker|quota|配额监控
 radarr|Radarr|automation|radarr.yml|7878|prowlarr|arr|docker|radarr|电影自动化
 rclone|Rclone|network|rclone.yml|5572||cloud|docker|rclone|云存储同步
+recyclarr|Recyclarr|automation|recyclarr.yml|N/A|sonarr,radarr|arr,automation|docker|recyclarr|自动同步 TRaSH Guides 规则到 *arr
 reseedpuppy|ReseedPuppy|automation|reseedpuppy.yml|8095||pt|docker|reseedpuppy|辅种小狗
 sakura|Sakura Frp|network|sakura.yml|N/A||frp|docker|sakura|Sakura FRP 客户端
+seerr|Seerr (Jellyseerr)|media|seerr.yml|5055|emby|media,popular,arr|docker|seerr|现代影音点播请求面板 (Emby/Jellyfin/Plex)
 sonarr|Sonarr|automation|sonarr.yml|8989|prowlarr|arr|docker|sonarr|剧集自动化
+stash|Stash|pt|stash.yml|9998||pt,media,scrape|docker|stash|私有媒体库管理与元数据刮削
 sun-panel|Sun-Panel|network|sun-panel.yml|3002||dashboard|docker|sun-panel|美化导航
+symedia|Symedia|pt|symedia.yml|8093||pt,popular,strm,media|docker|symedia|影视整理/STRM/Emby 一站式联动
 syncthing|Syncthing|network|syncthing.yml|8384||sync|docker|syncthing|P2P 同步
 tautulli|Tautulli|media|tautulli.yml|8181||plex|docker|tautulli|Plex 统计
+tinymediamanager|TinyMediaManager|media|tinymediamanager.yml|4000||media,scrape,tmm|docker|tinymediamanager|可视化本地影视元数据刮削工具 (TMM)
 transmission|Transmission 4.0.5|download|transmission.yml|9091||download|docker|transmission|轻量 BT 客户端
 v2raya|v2rayA|network|v2raya.yml|2017||proxy|docker|v2raya|代理面板
 vaultwarden|Vaultwarden|system|vaultwarden.yml|8222||security|docker|vaultwarden|密码库

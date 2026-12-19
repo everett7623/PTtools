@@ -1,0 +1,10 @@
+id=qbit-manage
+name=qbit_manage
+category=automation
+yml=qbit-manage.yml
+port=N/A
+deps=qbittorrent
+tags=pt,automation
+type=docker
+dir=qbit-manage
+desc=qBittorrent 自动化标签/清理/H&R 管家

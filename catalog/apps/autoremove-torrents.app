@@ -1,0 +1,10 @@
+id=autoremove-torrents
+name=Autoremove-Torrents
+category=automation
+yml=autoremove-torrents.yml
+port=N/A
+deps=qbittorrent
+tags=pt,automation
+type=docker
+dir=autoremove-torrents
+desc=多策略自动删种与空间保护

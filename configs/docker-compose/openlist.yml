@@ -1,0 +1,27 @@
+# 脚本名称: openlist.yml
+# 脚本描述: OpenList (Alist开源社区分支) 多网盘列表的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/openlist.yml
+# 使用方法: docker compose -f openlist.yml up -d
+# 作者: everettlabs
+
+services:
+  openlist:
+    image: openlistteam/openlist:latest
+    container_name: openlist
+    restart: unless-stopped
+    user: "__PUID__:__PGID__"
+    environment:
+      - TZ=Asia/Shanghai
+      - UMASK=022
+    volumes:
+      - /opt/docker/openlist/data:/opt/openlist/data
+      - /opt/downloads:/downloads
+    ports:
+      - "5245:5244"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

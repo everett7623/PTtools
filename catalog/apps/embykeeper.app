@@ -1,0 +1,10 @@
+id=embykeeper
+name=EmbyKeeper
+category=pt
+yml=embykeeper.yml
+port=N/A
+deps=
+tags=pt,checkin
+type=docker
+dir=embykeeper
+desc=Emby 公益服保活与 PT 站自动签到

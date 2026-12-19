@@ -1,0 +1,10 @@
+id=autosymlink
+name=AutoSymlink
+category=pt
+yml=autosymlink.yml
+port=8094
+deps=
+tags=pt,strm,media
+type=docker
+dir=autosymlink
+desc=网盘软链与 STRM 自动同步工具

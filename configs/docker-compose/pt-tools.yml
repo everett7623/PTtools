@@ -1,0 +1,27 @@
+# 脚本名称: pt-tools.yml
+# 脚本描述: PT-Tools (sunerpy) 单容器全能PT自动化工具的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/pt-tools.yml
+# 使用方法: docker compose -f pt-tools.yml up -d
+# 作者: everettlabs
+
+services:
+  pt-tools:
+    image: sunerpy/pt-tools:latest
+    container_name: pt-tools
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - PT_HOST=0.0.0.0
+      - PT_PORT=8080
+    volumes:
+      - /opt/docker/pt-tools/data:/app/.pt-tools
+      - /opt/downloads:/downloads
+    ports:
+      - "8086:8080"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

@@ -1,0 +1,27 @@
+# 脚本名称: pt-nexus.yml
+# 脚本描述: PT-Nexus (PTN) PT聚合管理与转种工具的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/pt-nexus.yml
+# 使用方法: docker compose -f pt-nexus.yml up -d
+# 作者: everettlabs
+
+services:
+  pt-nexus:
+    image: ghcr.io/sqing33/pt-nexus:latest
+    container_name: pt-nexus
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - DB_TYPE=sqlite
+    volumes:
+      - /opt/docker/pt-nexus/data:/app/data
+      - /opt/downloads:/downloads
+      - /opt/docker/transmission/config/torrents:/data/tr_torrents/tr1
+    ports:
+      - "5274:5274"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

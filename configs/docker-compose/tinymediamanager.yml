@@ -1,0 +1,31 @@
+# 脚本名称: tinymediamanager.yml
+# 脚本描述: TinyMediaManager 本地影视元数据刮削工具的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/tinymediamanager.yml
+# 使用方法: docker compose -f tinymediamanager.yml up -d
+# 作者: everettlabs
+
+services:
+  tinymediamanager:
+    image: tinymediamanager/tinymediamanager:latest
+    container_name: tinymediamanager
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - USER_ID=__PUID__
+      - GROUP_ID=__PGID__
+      - LC_ALL=zh_CN.UTF-8
+      - LANG=zh_CN.UTF-8
+    volumes:
+      - /opt/docker/tinymediamanager/config:/data
+      - /opt/docker/radarr/movies:/media/movies
+      - /opt/docker/sonarr/tv:/media/tv
+      - /opt/downloads:/downloads
+    ports:
+      - "4000:4000"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

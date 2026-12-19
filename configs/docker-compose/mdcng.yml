@@ -1,0 +1,29 @@
+# 脚本名称: mdcng.yml
+# 脚本描述: MDC-NG 新一代媒体数据刮削工具的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/mdcng.yml
+# 使用方法: docker compose -f mdcng.yml up -d
+# 作者: everettlabs
+
+services:
+  mdcng:
+    image: mdcng/mdc:latest
+    container_name: mdcng
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - PUID=__PUID__
+      - PGID=__PGID__
+      - UMASK=0022
+    volumes:
+      - /opt/docker/mdcng/config:/config
+      - /opt/docker/mdcng/media:/media
+      - /opt/downloads:/downloads
+    ports:
+      - "9208:9208"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

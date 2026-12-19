@@ -1,0 +1,24 @@
+# 脚本名称: recyclarr.yml
+# 脚本描述: Recyclarr 自动同步TRaSH Guides规则到Sonarr/Radarr的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/recyclarr.yml
+# 使用方法: docker compose -f recyclarr.yml up -d
+# 作者: everettlabs
+
+services:
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:8
+    container_name: recyclarr
+    restart: unless-stopped
+    user: "__PUID__:__PGID__"
+    environment:
+      - TZ=Asia/Shanghai
+      - CRON_SCHEDULE=@daily
+    volumes:
+      - /opt/docker/recyclarr/config:/config
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

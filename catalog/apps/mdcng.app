@@ -1,0 +1,10 @@
+id=mdcng
+name=MDC-NG
+category=pt
+yml=mdcng.yml
+port=9208
+deps=
+tags=pt,scrape
+type=docker
+dir=mdcng
+desc=新一代媒体数据刮削工具

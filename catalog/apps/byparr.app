@@ -1,0 +1,10 @@
+id=byparr
+name=Byparr
+category=network
+yml=byparr.yml
+port=8192
+deps=
+tags=pt,proxy,arr
+type=docker
+dir=byparr
+desc=FlareSolverr 轻量替代过盾服务

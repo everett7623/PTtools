@@ -1,0 +1,10 @@
+id=stash
+name=Stash
+category=pt
+yml=stash.yml
+port=9998
+deps=
+tags=pt,media,scrape
+type=docker
+dir=stash
+desc=私有媒体库管理与元数据刮削

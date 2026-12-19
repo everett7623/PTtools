@@ -1,0 +1,34 @@
+# 脚本名称: stash.yml
+# 脚本描述: Stash 私有媒体库管理与元数据刮削的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/stash.yml
+# 使用方法: docker compose -f stash.yml up -d
+# 作者: everettlabs
+
+services:
+  stash:
+    image: stashapp/stash:latest
+    container_name: stash
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - STASH_STASH=/data/
+      - STASH_GENERATED=/generated/
+      - STASH_METADATA=/metadata/
+      - STASH_CACHE=/cache/
+      - STASH_PORT=9999
+    volumes:
+      - /opt/docker/stash/config:/root/.stash
+      - /opt/docker/stash/data:/data
+      - /opt/docker/stash/metadata:/metadata
+      - /opt/docker/stash/cache:/cache
+      - /opt/docker/stash/generated:/generated
+      - /opt/downloads:/downloads
+    ports:
+      - "9998:9999"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

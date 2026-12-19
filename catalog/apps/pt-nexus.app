@@ -1,0 +1,10 @@
+id=pt-nexus
+name=PT-Nexus (PTN)
+category=pt
+yml=pt-nexus.yml
+port=5274
+deps=
+tags=pt,ptn,popular
+type=docker
+dir=pt-nexus
+desc=PT 聚合管理与一站式转种工具

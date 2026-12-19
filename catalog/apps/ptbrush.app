@@ -1,0 +1,10 @@
+id=ptbrush
+name=PTBrush
+category=pt
+yml=ptbrush.yml
+port=8098
+deps=qbittorrent
+tags=pt,popular,brush
+type=docker
+dir=ptbrush
+desc=qBittorrent 全自动刷流与监控面板

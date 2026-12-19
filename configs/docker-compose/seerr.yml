@@ -1,0 +1,25 @@
+# 脚本名称: seerr.yml
+# 脚本描述: Seerr (Jellyseerr) 现代影音点播请求面板的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/seerr.yml
+# 使用方法: docker compose -f seerr.yml up -d
+# 作者: everettlabs
+
+services:
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - LOG_LEVEL=info
+    volumes:
+      - /opt/docker/seerr/config:/app/config
+    ports:
+      - "5055:5055"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

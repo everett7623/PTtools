@@ -1,0 +1,10 @@
+id=flaresolverr
+name=FlareSolverr
+category=network
+yml=flaresolverr.yml
+port=8191
+deps=
+tags=pt,proxy,popular,arr
+type=docker
+dir=flaresolverr
+desc=代理绕过 Cloudflare 5 秒盾

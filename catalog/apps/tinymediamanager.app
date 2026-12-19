@@ -1,0 +1,10 @@
+id=tinymediamanager
+name=TinyMediaManager
+category=media
+yml=tinymediamanager.yml
+port=4000
+deps=
+tags=media,scrape,tmm
+type=docker
+dir=tinymediamanager
+desc=可视化本地影视元数据刮削工具 (TMM)

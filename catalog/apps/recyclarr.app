@@ -1,0 +1,10 @@
+id=recyclarr
+name=Recyclarr
+category=automation
+yml=recyclarr.yml
+port=N/A
+deps=sonarr,radarr
+tags=arr,automation
+type=docker
+dir=recyclarr
+desc=自动同步 TRaSH Guides 规则到 *arr

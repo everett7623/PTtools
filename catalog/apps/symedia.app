@@ -1,0 +1,10 @@
+id=symedia
+name=Symedia
+category=pt
+yml=symedia.yml
+port=8093
+deps=
+tags=pt,popular,strm,media
+type=docker
+dir=symedia
+desc=影视整理/STRM/Emby 一站式联动

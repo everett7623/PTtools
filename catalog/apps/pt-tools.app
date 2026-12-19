@@ -1,0 +1,10 @@
+id=pt-tools
+name=PT-Tools
+category=pt
+yml=pt-tools.yml
+port=8086
+deps=
+tags=pt,popular,automation
+type=docker
+dir=pt-tools
+desc=单容器 PT 订阅/刷流/辅种/签到/AI 助手

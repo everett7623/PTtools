@@ -1,0 +1,10 @@
+id=openlist
+name=OpenList
+category=network
+yml=openlist.yml
+port=5245
+deps=
+tags=popular,files,cloud
+type=docker
+dir=openlist
+desc=Alist 开源社区分支多网盘列表

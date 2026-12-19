@@ -1,0 +1,27 @@
+# 脚本名称: ptbrush.yml
+# 脚本描述: PTBrush 全自动PT刷流工具的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/ptbrush.yml
+# 使用方法: docker compose -f ptbrush.yml up -d
+# 作者: everettlabs
+
+services:
+  ptbrush:
+    image: xinya585/ptbrush:latest
+    container_name: ptbrush
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - PUID=__PUID__
+      - PGID=__PGID__
+    volumes:
+      - /opt/docker/ptbrush/config:/app/config
+      - /opt/docker/ptbrush/data:/app/data
+    ports:
+      - "8098:8000"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

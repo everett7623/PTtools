@@ -1,0 +1,23 @@
+# 脚本名称: byparr.yml
+# 脚本描述: Byparr FlareSolverr轻量替代过盾服务的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/byparr.yml
+# 使用方法: docker compose -f byparr.yml up -d
+# 作者: everettlabs
+
+services:
+  byparr:
+    image: ghcr.io/thephaseless/byparr:latest
+    container_name: byparr
+    restart: unless-stopped
+    shm_size: "1gb"
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - "8192:8191"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

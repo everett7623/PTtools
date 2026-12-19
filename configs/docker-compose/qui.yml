@@ -1,0 +1,24 @@
+# 脚本名称: qui.yml
+# 脚本描述: Qui 多实例qBittorrent现代WebUI面板的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/qui.yml
+# 使用方法: docker compose -f qui.yml up -d
+# 作者: everettlabs
+
+services:
+  qui:
+    image: ghcr.io/autobrr/qui:latest
+    container_name: qui
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - /opt/docker/qui/config:/config
+    ports:
+      - "7476:7476"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

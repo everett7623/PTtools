@@ -1,0 +1,22 @@
+# 脚本名称: autoremove-torrents.yml
+# 脚本描述: Autoremove-Torrents 多策略自动删种工具的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/autoremove-torrents.yml
+# 使用方法: docker compose -f autoremove-torrents.yml up -d
+# 作者: everettlabs
+
+services:
+  autoremove-torrents:
+    image: timothe/autoremove-torrents:latest
+    container_name: autoremove-torrents
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - /opt/docker/autoremove-torrents/config:/config
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

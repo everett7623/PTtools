@@ -1,0 +1,10 @@
+id=amane
+name=Amane
+category=pt
+yml=amane.yml
+port=8005
+deps=
+tags=pt,scrape,ai
+type=docker
+dir=amane
+desc=AI 私人影库与多源视频元数据刮削

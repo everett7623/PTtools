@@ -1,0 +1,10 @@
+id=qui
+name=Qui
+category=download
+yml=qui.yml
+port=7476
+deps=qbittorrent
+tags=pt,download,popular
+type=docker
+dir=qui
+desc=多实例 qBittorrent 现代 WebUI 面板

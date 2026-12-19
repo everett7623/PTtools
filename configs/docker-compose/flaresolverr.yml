@@ -1,0 +1,25 @@
+# 脚本名称: flaresolverr.yml
+# 脚本描述: FlareSolverr Cloudflare过盾代理服务的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/flaresolverr.yml
+# 使用方法: docker compose -f flaresolverr.yml up -d
+# 作者: everettlabs
+
+services:
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - LOG_LEVEL=info
+      - LOG_HTML=false
+      - CAPTCHA_SOLVER=none
+    ports:
+      - "8191:8191"
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools

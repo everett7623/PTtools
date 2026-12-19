@@ -1,0 +1,10 @@
+id=seerr
+name=Seerr (Jellyseerr)
+category=media
+yml=seerr.yml
+port=5055
+deps=emby
+tags=media,popular,arr
+type=docker
+dir=seerr
+desc=现代影音点播请求面板 (Emby/Jellyfin/Plex)

@@ -1,0 +1,22 @@
+# 脚本名称: embykeeper.yml
+# 脚本描述: EmbyKeeper 公益服保活与PT签到工具的Docker Compose配置
+# 脚本路径: https://raw.githubusercontent.com/everett7623/PTtools/main/configs/docker-compose/embykeeper.yml
+# 使用方法: docker compose -f embykeeper.yml up -d
+# 作者: everettlabs
+
+services:
+  embykeeper:
+    image: embykeeper/embykeeper:latest
+    container_name: embykeeper
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - /opt/docker/embykeeper/config:/app
+    networks:
+      - pttools
+
+networks:
+  pttools:
+    external: true
+    name: pttools
