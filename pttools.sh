@@ -8,7 +8,7 @@
 
 set -o pipefail
 
-PTTOOLS_VERSION="v3.0.2"
+PTTOOLS_VERSION="v3.1.0"
 GITHUB_RAW="${GITHUB_RAW:-https://raw.githubusercontent.com/everett7623/PTtools/main}"
 
 _pttools_bootstrap_root() {

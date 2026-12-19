@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.1.0 — 2026-12-19
+
+### 目录扩充（68 → 86 个应用，镜像全部实时核验、零端口冲突）
+- **PT 专区（`pt` +9）**：新增 `PT-Nexus (PTN)`（5274）、`Stash`（9998）、`Amane`（8005）、`MDC-NG`（9208）、`PT-Tools`（8086）、`PTBrush`（8098）、`AutoSymlink`（8094）、`Symedia`（8093）、`EmbyKeeper`
+- **PT / 自动化（`automation` +3）**：新增 `qbit_manage`、`Autoremove-Torrents`、`Recyclarr`
+- **下载客户端（`download` +1）**：新增 `Qui`（7476，多实例 qBittorrent 现代 WebUI）
+- **媒体服务器（`media` +2）**：新增 `Seerr (Jellyseerr)`（5055）、`TinyMediaManager`（4000）
+- **网络与文件（`network` +3）**：新增 `FlareSolverr`（8191）、`Byparr`（8192）、`OpenList`（5245）
+
 ## v3.0.2 — 2026-12-19
 
 ### 关键修复

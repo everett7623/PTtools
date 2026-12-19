@@ -2,7 +2,7 @@
 
 声明式 PT / 种子箱工作台（Bash CLI）。面向 Debian/Ubuntu 与 CentOS/RHEL。
 
-**版本: v3.0.2** · 作者: everettlabs
+**版本: v3.1.0** · 作者: everettlabs
 
 ```
   ____ _____ _              _
